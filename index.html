@@ -1,52 +1,3319 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  
-  <!-- Premium Editorial SEO & Metadata -->
-  <title>OAK & OLIVE — Premium Mediterranean-Deccani Immersive Digital Flagship</title>
-  <meta name="description" content="Experience a warm, modern-Indian digital space inspired by Roastery Coffee House. Immersive 3D architecture, slow-brewed single origins, hand-rolled laminating croissants, and spatialised acoustic soundscapes.">
-  <meta name="keywords" content="Oak and Olive, Roastery Coffee House, Immersive 3D Cafe, Specialty Coffee, Indian Coffee Roastery, Premium 3D WebGL, Spatialized Sound">
-  <meta name="author" content="Oak & Olive Creative Agency">
-  
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="OAK & OLIVE — Immersive Flagship Cafe Environment">
-  <meta property="og:description" content="An architectural masterpiece combining Mediterranean luxury with rich Deccani heritage. Features interactive 3D map directory, e-commerce bean stores, and custom GLSL shader effects.">
-  <meta property="og:image" content="https://oakandolive.luxury/roastery-facade.jpg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <!-- Premium Editorial Metadata -->
+    <title>Oak & Olive | Ultra-Luxury 3D Cafe Experience</title>
+    <meta name="description" content="Experience an immersive, award-winning Mediterranean-Deccani digital roastery flagship. Live 3D WebGL rendering, golden hour soft shadow drifts, and spatialized acoustic soundscapes.">
+    
+    <!-- Editorial & Luxury Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 
-  <!-- Elegant Luxury Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-  
-  <!-- Luxury Restaurant & E-Commerce Schema -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "CafeOrCoffeeShop",
-    "name": "Oak & Olive",
-    "image": "https://oakandolive.luxury/courtyard.jpg",
-    "description": "Premium Flagship Cafe inspired by Roastery Coffee House, featuring Mediterranean-Deccani architecture, artisanal brewing, and a gourmet bakehouse.",
-    "servesCuisine": "Specialty Espresso, Pour-Overs, Sourdough Artisanal Bakes",
-    "priceRange": "₹₹₹",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Banjara Hills, Hyderabad",
-      "addressCountry": "IN"
-    },
-    "menu": "Cranberry Coffee, Cardamom Latte, Basque Burnt Cheesecake, Handmade Pasta"
-  }
-  </script>
+    <!-- CDNs: GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        /* ----------------------------------------------------
+           OAK & OLIVE — PREMIUM DARK SOUPSTONE DESIGN TOKENS
+           Ultra-Luxury Glassmorphism, Gold Accents, & Micro-animations
+           ---------------------------------------------------- */
+        :root {
+            --color-sandstone: #f5e6d3;
+            --color-gold: #c7a05b;
+            --color-dark-bg: #0a0a0a;
+            --color-panel-bg: rgba(20, 15, 10, 0.85);
+            --color-border: rgba(199, 160, 91, 0.4);
+            --color-charcoal: #1a1a1a;
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Outfit', sans-serif;
+            --font-mono: 'Inter', monospace;
+            
+            --transition-smooth: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-snappy: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            font-family: var(--font-sans);
+            background-color: var(--color-dark-bg);
+            color: var(--color-sandstone);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* WebGL Canvas Background fixed behind content */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+
+        /* ----------------------------------------------------
+           STACKED STICKY HEADER & FLOATING NAVIGATION SYSTEM
+           (Modeled after Czech luxury reference kafejohann.cz)
+           ---------------------------------------------------- */
+        .fixed-header-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 99990; /* High enough to be on top of everything, below pointer dots */
+            display: flex;
+            flex-direction: column;
+            pointer-events: none;
+        }
+
+        /* Top contact bar coordinate strip */
+        .top-contact-bar {
+            width: 100%;
+            height: 38px;
+            background: rgba(10, 10, 10, 0.95);
+            border-bottom: 1px solid rgba(199, 160, 91, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4%;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.12em;
+            color: var(--color-sandstone);
+            pointer-events: auto;
+            transition: var(--transition-smooth);
+        }
+
+        .top-contact-left {
+            display: flex;
+            align-items: center;
+            gap: 2.0rem;
+        }
+
+        .top-contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--color-sandstone);
+            text-decoration: none;
+            transition: var(--transition-snappy);
+        }
+
+        .top-contact-item:hover {
+            color: var(--color-gold);
+        }
+
+        .top-contact-item span.icon {
+            color: var(--color-gold);
+            font-size: 0.8rem;
+        }
+
+        .top-contact-item span.label {
+            font-weight: 600;
+            color: var(--color-gold);
+        }
+
+        .top-social-links {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .top-social-icon {
+            color: var(--color-sandstone);
+            text-decoration: none;
+            font-size: 0.78rem;
+            transition: var(--transition-snappy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .top-social-icon:hover {
+            color: var(--color-gold);
+            transform: scale(1.15);
+        }
+
+        /* Main Glassmorphic Navbar */
+        .main-navbar {
+            width: 100%;
+            height: 75px;
+            background: rgba(20, 15, 10, 0.82);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(199, 160, 91, 0.18);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4%;
+            pointer-events: auto;
+            transition: var(--transition-smooth);
+        }
+
+        /* Brand Logo styling matching "KAFE JOHANN" design */
+        .nav-brand {
+            font-family: var(--font-serif);
+            font-size: 1.45rem;
+            font-weight: 500;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, var(--color-sandstone), var(--color-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            transition: var(--transition-snappy);
+            cursor: pointer;
+        }
+
+        .nav-brand:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        .nav-brand-icon {
+            font-size: 1.25rem;
+            color: var(--color-gold);
+        }
+
+        /* Navigation Links Center */
+        .nav-links-center {
+            display: flex;
+            align-items: center;
+            gap: 1.8rem;
+            height: 100%;
+        }
+
+        .nav-link-item {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--color-sandstone);
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            padding: 0.6rem 0;
+            transition: var(--transition-snappy);
+            cursor: pointer;
+        }
+
+        .nav-link-item:hover {
+            color: var(--color-gold);
+        }
+
+        /* Animated Active Underline */
+        .nav-link-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0px;
+            left: 0;
+            width: 0;
+            height: 1.5px;
+            background-color: var(--color-gold);
+            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .nav-link-item:hover::after,
+        .nav-link-item.active::after {
+            width: 100%;
+        }
+
+        .nav-link-item.active {
+            color: var(--color-gold);
+            font-weight: 600;
+        }
+
+        /* Golden CTA button integrated into header */
+        .nav-cta-btn {
+            background: linear-gradient(135deg, rgba(199, 160, 91, 0.18), rgba(199, 160, 91, 0.05));
+            border: 1.5px solid var(--color-border);
+            color: var(--color-sandstone);
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            font-weight: 600;
+            padding: 0.65rem 1.6rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: var(--transition-snappy);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-cta-btn:hover {
+            background: var(--color-gold);
+            color: var(--color-charcoal);
+            border-color: var(--color-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(199, 160, 91, 0.35);
+        }
+
+        /* Mobile Hamburger Icon */
+        .mobile-nav-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--color-sandstone);
+            font-size: 1.6rem;
+            cursor: pointer;
+            z-index: 100000;
+            transition: var(--transition-snappy);
+            outline: none;
+        }
+
+        .mobile-nav-toggle:hover {
+            color: var(--color-gold);
+            transform: scale(1.08);
+        }
+
+        /* Mobile Navigation Drawer System */
+        .mobile-drawer-overlay {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 320px;
+            height: 100vh;
+            background: rgba(10, 10, 10, 0.96);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border-left: 1px solid rgba(199, 160, 91, 0.2);
+            z-index: 99998;
+            display: flex;
+            flex-direction: column;
+            padding: 6.5rem 2.2rem 3.0rem 2.2rem;
+            transition: right 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: -15px 0 40px rgba(0, 0, 0, 0.55);
+        }
+
+        .mobile-drawer-overlay.active {
+            right: 0;
+        }
+
+        .mobile-drawer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+            margin-bottom: auto;
+        }
+
+        .mobile-drawer-link-item {
+            font-family: var(--font-serif);
+            font-size: 1.45rem;
+            color: var(--color-sandstone);
+            text-decoration: none;
+            font-weight: 400;
+            transition: var(--transition-snappy);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mobile-drawer-link-item:hover,
+        .mobile-drawer-link-item.active {
+            color: var(--color-gold);
+            padding-left: 8px;
+        }
+
+        .mobile-drawer-bottom {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            color: #d4b88a;
+            border-top: 1px solid rgba(199, 160, 91, 0.15);
+            padding-top: 1.8rem;
+        }
+
+        /* Set scroll margin tops for gorgeous target framing */
+        .scroll-section {
+            scroll-margin-top: 140px;
+        }
+        
+        #section-offerings {
+            scroll-margin-top: 140px;
+        }
+        
+        #section-contact {
+            scroll-margin-top: 140px;
+        }
+
+        /* Desktop vs Tablet vs Mobile Responsiveness */
+        @media (max-width: 1200px) {
+            .nav-links-center {
+                display: none;
+            }
+            .mobile-nav-toggle {
+                display: block;
+            }
+            .top-contact-bar {
+                font-size: 0.6rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-contact-bar {
+                display: none; /* Hide top contact strip on phones to save layout heights */
+            }
+            .main-navbar {
+                height: 65px;
+            }
+            .nav-brand {
+                font-size: 1.2rem;
+                letter-spacing: 2px;
+            }
+            .nav-cta-btn {
+                padding: 0.5rem 1.1rem;
+                font-size: 0.6rem;
+            }
+        }
+
+        /* Spatial audio controls button dial */
+        .audio-dial-rig {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: rgba(20, 15, 10, 0.8);
+            backdrop-filter: blur(16px);
+            padding: 0.65rem 1.4rem;
+            border-radius: 35px;
+            border: 1px solid var(--color-border);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: var(--transition-snappy);
+        }
+
+        .audio-dial-rig:hover {
+            border-color: var(--color-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(199, 160, 91, 0.18);
+        }
+
+        .audio-knob {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--color-sandstone);
+            position: relative;
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .audio-knob::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 50%;
+            width: 2px;
+            height: 5px;
+            background-color: var(--color-gold);
+            transform: translateX(-50%);
+        }
+
+        .audio-active .audio-knob {
+            transform: rotate(135deg);
+            border-color: var(--color-gold);
+        }
+
+        .audio-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-sandstone);
+            user-select: none;
+            font-weight: 600;
+        }
+
+        /* Pointer System */
+        .pointer-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--color-gold) !important;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+        }
+        
+        .pointer-glow {
+            width: 38px;
+            height: 38px;
+            border: 1px solid rgba(199, 160, 91, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 99998;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Scrollable content overlay */
+        .content {
+            position: relative;
+            z-index: 10;
+            pointer-events: auto;
+            min-height: 250vh;
+            padding: 0 6%;
+        }
+
+        /* Hero section with crisp text */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+        .hero h1 {
+            font-family: var(--font-serif);
+            font-size: 4.85rem;
+            letter-spacing: 6px;
+            font-weight: 500;
+            margin: 0;
+            background: linear-gradient(135deg, var(--color-sandstone), var(--color-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 600px;
+            margin-top: 1rem;
+            color: #d4b88a;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            animation: bounce 2.2s infinite;
+            background: rgba(20, 15, 10, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 8px 24px;
+            border-radius: 40px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 1px solid var(--color-border);
+            color: var(--color-sandstone);
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(12px); }
+        }
+
+        /* Hardware-Accelerated Reveal Animations */
+        .scroll-section {
+          opacity: 0;
+          transform: translateY(28px);
+          transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+          will-change: opacity, transform;
+        }
+        .scroll-section.revealed {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        /* Premium menu panel */
+        .menu-panel {
+            background: var(--color-panel-bg);
+            backdrop-filter: blur(28px);
+            border-radius: 32px;
+            padding: 4.0rem 4.5rem;
+            margin: 120px auto;
+            max-width: 1300px;
+            border: 1px solid var(--color-border);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        }
+        .menu-section {
+            margin-bottom: 3.5rem;
+        }
+        .menu-section h2 {
+            font-family: var(--font-serif);
+            font-size: 2.25rem;
+            border-left: 5px solid var(--color-gold);
+            padding-left: 1.2rem;
+            margin-bottom: 2.0rem;
+            font-weight: 600;
+            color: var(--color-sandstone);
+            letter-spacing: -0.5px;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 1.5rem;
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 1.0rem 0.5rem;
+            border-bottom: 1px solid rgba(199, 160, 91, 0.25);
+            transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s ease, background 0.3s ease, padding-left 0.3s ease;
+            cursor: pointer;
+            will-change: transform;
+        }
+        .menu-item:hover {
+            transform: scale(1.03) translateY(-2px);
+            border-bottom-color: var(--color-gold);
+            background: rgba(199, 160, 91, 0.1);
+            padding-left: 10px;
+            border-radius: 12px;
+        }
+        .item-name {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--color-sandstone);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .item-price {
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            color: var(--color-gold);
+            font-weight: 600;
+        }
+        .badge {
+            background: var(--color-gold);
+            color: var(--color-charcoal);
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 14px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(199, 160, 91, 0.25);
+            vertical-align: middle;
+        }
+        .signature-item {
+            background: rgba(199, 160, 91, 0.15);
+            border-radius: 16px;
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid var(--color-gold);
+        }
+        /* ----------------------------------------------------
+           ULTRA-LUXURY MULTI-COLUMN FOOTER SYSTEM
+           ---------------------------------------------------- */
+        .luxury-footer {
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border-top: 1px solid rgba(199, 160, 91, 0.2);
+            border-radius: 40px 40px 0 0;
+            padding: 6.0rem 6% 3.0rem 6%;
+            margin-top: 120px;
+            color: var(--color-sandstone);
+            font-family: var(--font-sans);
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 4.0rem;
+            max-width: 1300px;
+            margin: 0 auto 5.0rem auto;
+        }
+
+        .footer-brand-col h3 {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            font-weight: 500;
+            letter-spacing: 4px;
+            margin-bottom: 1.2rem;
+            background: linear-gradient(135deg, var(--color-sandstone), var(--color-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .footer-brand-col p {
+            font-size: 0.92rem;
+            color: #d4b88a;
+            line-height: 1.7;
+            font-weight: 300;
+            max-width: 320px;
+            margin-bottom: 2.0rem;
+        }
+
+        .footer-title {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--color-gold);
+            font-weight: 600;
+            margin-bottom: 1.8rem;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1.0rem;
+        }
+
+        .footer-link-item {
+            color: var(--color-sandstone);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 300;
+            transition: var(--transition-snappy);
+            cursor: pointer;
+        }
+
+        .footer-link-item:hover {
+            color: var(--color-gold);
+            padding-left: 5px;
+        }
+
+        .footer-info-text {
+            font-size: 0.88rem;
+            color: #d4b88a;
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        .footer-social-row {
+            display: flex;
+            gap: 1.0rem;
+            margin-top: 1.2rem;
+        }
+
+        .footer-social-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(199, 160, 91, 0.08);
+            border: 1px solid rgba(199, 160, 91, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--color-sandstone);
+            text-decoration: none;
+            transition: var(--transition-snappy);
+            font-size: 0.85rem;
+        }
+
+        .footer-social-circle:hover {
+            background: var(--color-gold);
+            color: var(--color-charcoal);
+            border-color: var(--color-gold);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(199, 160, 91, 0.25);
+        }
+
+        .footer-bottom {
+            max-width: 1300px;
+            margin: 0 auto;
+            border-top: 1px solid rgba(199, 160, 91, 0.12);
+            padding-top: 2.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            color: #d4b88a;
+        }
+
+        .footer-bottom-right {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-bottom-right a {
+            color: #d4b88a;
+            text-decoration: none;
+            transition: var(--transition-snappy);
+        }
+
+        .footer-bottom-right a:hover {
+            color: var(--color-gold);
+        }
+
+        /* Responsive Footer widths */
+        @media (max-width: 960px) {
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 3.0rem;
+            }
+            .luxury-footer {
+                padding: 4.5rem 6% 2.5rem 6%;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1.0rem;
+                text-align: center;
+            }
+        }
+        @media (max-width: 960px) {
+            .hero h1 { font-size: 2.85rem; }
+            .menu-panel { padding: 2rem 1.5rem; margin: 60px auto; }
+            .menu-grid { grid-template-columns: 1fr; }
+            .hero p { font-size: 1.1rem; }
+        }
+
+        /* Legacy reserve button and hud banner styling clean-up */
+        .reserve-btn-rig-legacy {
+            display: none;
+        }
+
+        /* Glassmorphic Reservation Modal Overlay */
+        .reservation-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(32px);
+            z-index: 100000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reservation-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Card panel styled as luxury wood-carved paper */
+        .reservation-card {
+            background: var(--color-panel-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 32px;
+            width: 90%;
+            max-width: 780px;
+            padding: 3.5rem;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+            position: relative;
+            transform: translateY(40px) scale(0.96);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .reservation-overlay.active .reservation-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .close-reserve-btn {
+            position: absolute;
+            top: 1.8rem;
+            right: 2.0rem;
+            background: transparent;
+            border: none;
+            color: var(--color-sandstone);
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: var(--transition-snappy);
+            opacity: 0.7;
+        }
+
+        .close-reserve-btn:hover {
+            opacity: 1;
+            transform: scale(1.1) rotate(90deg);
+            color: var(--color-gold);
+        }
+
+        .reservation-title h2 {
+            font-family: var(--font-serif);
+            font-size: 2.4rem;
+            color: var(--color-sandstone);
+            text-align: center;
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+            background: linear-gradient(135deg, var(--color-sandstone), var(--color-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .reservation-title p {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #d4b88a;
+            margin-bottom: 2.5rem;
+            letter-spacing: 1px;
+            font-weight: 300;
+        }
+
+        /* Seating Map Interactive Grid */
+        .seating-map-container {
+            margin-bottom: 2.5rem;
+        }
+
+        .seating-map-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--color-gold);
+            margin-bottom: 1.0rem;
+            display: block;
+            text-align: center;
+        }
+
+        .seating-map {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.2rem;
+            background: rgba(10, 10, 10, 0.45);
+            border: 1px solid rgba(199, 160, 91, 0.15);
+            padding: 1.5rem;
+            border-radius: 20px;
+        }
+
+        .seating-table {
+            background: rgba(199, 160, 91, 0.04);
+            border: 1px dashed rgba(199, 160, 91, 0.28);
+            border-radius: 14px;
+            padding: 1.2rem 0.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-snappy);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .seating-table:hover {
+            background: rgba(199, 160, 91, 0.08);
+            border-color: rgba(199, 160, 91, 0.8);
+            transform: translateY(-3px);
+        }
+
+        .seating-table.active {
+            background: rgba(199, 160, 91, 0.18);
+            border: 1.5px solid var(--color-gold);
+            box-shadow: 0 8px 24px rgba(199, 160, 91, 0.25);
+            transform: translateY(-3px);
+        }
+
+        .table-id {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--color-gold);
+            font-weight: 600;
+        }
+
+        .table-desc {
+            font-family: var(--font-serif);
+            font-size: 0.82rem;
+            color: var(--color-sandstone);
+            font-style: italic;
+        }
+
+        .table-capacity {
+            font-family: var(--font-mono);
+            font-size: 0.58rem;
+            background: rgba(199, 160, 91, 0.15);
+            color: var(--color-sandstone);
+            padding: 0.1rem 0.5rem;
+            border-radius: 10px;
+            margin-top: 0.2rem;
+        }
+
+        .seating-table.active .table-capacity {
+            background: var(--color-gold);
+            color: var(--color-charcoal);
+            font-weight: 600;
+        }
+
+        /* Booking Form Inputs */
+        .booking-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-group-full {
+            grid-column: span 2;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-sandstone);
+            font-weight: 500;
+        }
+
+        .booking-input {
+            background: rgba(20, 15, 10, 0.85);
+            border: 1px solid rgba(199, 160, 91, 0.25);
+            border-radius: 12px;
+            padding: 0.9rem 1.2rem;
+            color: var(--color-sandstone);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            transition: var(--transition-snappy);
+            outline: none;
+        }
+
+        .booking-input:focus {
+            border-color: var(--color-gold);
+            box-shadow: 0 0 15px rgba(199, 160, 91, 0.2);
+            background: rgba(10, 10, 10, 0.95);
+        }
+
+        .booking-submit-btn {
+            grid-column: span 2;
+            background: var(--color-gold);
+            color: var(--color-charcoal);
+            border: none;
+            padding: 1.1rem;
+            border-radius: 15px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-snappy);
+            box-shadow: 0 10px 25px rgba(199, 160, 91, 0.2);
+            margin-top: 1.0rem;
+        }
+
+        .booking-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(199, 160, 91, 0.45);
+            background: #d4b88a;
+        }
+
+        /* Success screen receipt */
+        .reservation-success-card {
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: slide-up-reveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slide-up-reveal {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-tick {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(199, 160, 91, 0.15);
+            border: 2px solid var(--color-gold);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--color-gold);
+            font-size: 2.2rem;
+            margin-bottom: 1.8rem;
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(199, 160, 91, 0.3); }
+            70% { box-shadow: 0 0 0 15px rgba(199, 160, 91, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(199, 160, 91, 0); }
+        }
+
+        .success-receipt-details {
+            background: rgba(10, 10, 10, 0.45);
+            border: 1px solid rgba(199, 160, 91, 0.15);
+            border-radius: 20px;
+            padding: 1.8rem;
+            width: 100%;
+            max-width: 460px;
+            margin: 1.8rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            text-align: left;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed rgba(199, 160, 91, 0.12);
+            padding-bottom: 0.6rem;
+        }
+
+        .receipt-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .receipt-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #d4b88a;
+            letter-spacing: 0.1em;
+        }
+
+        .receipt-value {
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+            color: var(--color-sandstone);
+            font-weight: 500;
+        }
+
+        .success-code {
+            font-family: var(--font-mono);
+            font-size: 1.20rem;
+            letter-spacing: 0.35em;
+            color: var(--color-gold);
+            font-weight: 600;
+            margin-top: 0.3rem;
+            text-transform: uppercase;
+        }
+
+        /* ----------------------------------------------------
+           EXPANDED FLAGSHIP SECTIONS STYLES
+           ---------------------------------------------------- */
+        .page-header-ref {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            color: var(--color-gold);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+        }
+
+        .pillars-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+            margin-top: 2.0rem;
+        }
+
+        .pillar-card {
+            background: rgba(199, 160, 91, 0.03);
+            border-left: 3px solid var(--color-gold);
+            padding: 1.4rem 1.8rem;
+            border-radius: 0 16px 16px 0;
+            transition: var(--transition-snappy);
+            cursor: pointer;
+        }
+
+        .pillar-card:hover {
+            background: rgba(199, 160, 91, 0.08);
+            transform: translateX(6px);
+        }
+
+        .pillar-card h3 {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+            color: var(--color-sandstone);
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .pillar-card p {
+            font-size: 0.9rem;
+            color: #d4b88a;
+            font-weight: 300;
+            line-height: 1.5;
+        }
+
+        /* Testimonials blockquotes */
+        .testimonial-carousel {
+            display: flex;
+            flex-direction: column;
+            gap: 2.2rem;
+            margin-top: 2.0rem;
+        }
+
+        .testimonial-quote {
+            position: relative;
+            background: rgba(20, 15, 10, 0.45);
+            border: 1px solid rgba(199, 160, 91, 0.15);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transition: var(--transition-snappy);
+        }
+
+        .testimonial-quote:hover {
+            border-color: var(--color-gold);
+            transform: translateY(-2px);
+        }
+
+        .testimonial-quote::before {
+            content: "“";
+            position: absolute;
+            top: -0.2rem;
+            left: 1.5rem;
+            font-family: var(--font-serif);
+            font-size: 5rem;
+            color: rgba(199, 160, 91, 0.15);
+            line-height: 1;
+        }
+
+        .quote-text {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            color: var(--color-sandstone);
+            font-style: italic;
+            line-height: 1.6;
+            margin-bottom: 1.0rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .quote-author {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-gold);
+            font-weight: 600;
+        }
+
+        /* Interactive Counter Grid */
+        .stats-panel {
+            background: var(--color-panel-bg);
+            backdrop-filter: blur(28px);
+            border-radius: 32px;
+            border: 1px solid var(--color-border);
+            padding: 4.5rem;
+            margin: 120px auto;
+            max-width: 1300px;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2.0rem;
+            margin-top: 3.0rem;
+        }
+
+        .stat-card {
+            background: rgba(10, 10, 10, 0.45);
+            border: 1px solid rgba(199, 160, 91, 0.12);
+            padding: 2.2rem 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            transition: var(--transition-snappy);
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            border-color: var(--color-gold);
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(199, 160, 91, 0.1);
+        }
+
+        .stat-number {
+            font-family: var(--font-serif);
+            font-size: 3.2rem;
+            color: var(--color-gold);
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+            background: linear-gradient(135deg, var(--color-sandstone), var(--color-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stat-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #d4b88a;
+            font-weight: 500;
+        }
+
+        /* Interactive Offerings Grid */
+        .offerings-panel {
+            background: var(--color-panel-bg);
+            backdrop-filter: blur(28px);
+            border-radius: 32px;
+            border: 1px solid var(--color-border);
+            padding: 4.5rem;
+            margin: 120px auto;
+            max-width: 1300px;
+        }
+
+        .offerings-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-top: 3.0rem;
+        }
+
+        .offering-card {
+            background: rgba(10, 10, 10, 0.55);
+            border: 1px solid rgba(199, 160, 91, 0.15);
+            border-radius: 24px;
+            padding: 2.2rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            gap: 1.0rem;
+            height: 100%;
+        }
+
+        .offering-card:hover {
+            border-color: var(--color-gold);
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 45px rgba(199, 160, 91, 0.15);
+            background: rgba(20, 15, 10, 0.75);
+        }
+
+        .offering-icon {
+            font-size: 2.2rem;
+        }
+
+        .offering-card h3 {
+            font-family: var(--font-serif);
+            font-size: 1.45rem;
+            color: var(--color-sandstone);
+            font-weight: 500;
+        }
+
+        .offering-card p {
+            font-size: 0.88rem;
+            color: #d4b88a;
+            font-weight: 300;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .offering-action {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-gold);
+            font-weight: 600;
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: var(--transition-snappy);
+        }
+
+        .offering-card:hover .offering-action {
+            gap: 0.8rem;
+            color: var(--color-sandstone);
+        }
+
+        /* Dropdown/Accordion Menu Panel */
+        .collapsible-menu-wrapper {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-top: 0;
+            width: 100%;
+            grid-column: span 4;
+        }
+
+        .collapsible-menu-wrapper.active {
+            max-height: 2500px;
+            margin-top: 2.5rem;
+        }
+
+        .gallery-slideshow-wrapper {
+            grid-column: span 4;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-top: 0;
+            width: 100%;
+        }
+
+        .gallery-slideshow-wrapper.active {
+            max-height: 800px;
+            margin-top: 2.5rem;
+        }
+
+        /* 3D Sandstone Gallery slide row */
+        .gallery-slider-row {
+            display: flex;
+            gap: 1.2rem;
+            overflow-x: auto;
+            padding: 1.5rem;
+            background: rgba(10, 10, 10, 0.45);
+            border: 1px solid rgba(199, 160, 91, 0.15);
+            border-radius: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .gallery-slide-card {
+            min-width: 280px;
+            height: 180px;
+            background: rgba(199, 160, 91, 0.05);
+            border: 1px solid rgba(199, 160, 91, 0.2);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition-snappy);
+            cursor: pointer;
+        }
+
+        .gallery-slide-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--color-gold);
+            background: rgba(199, 160, 91, 0.12);
+        }
+
+        .gallery-icon {
+            font-size: 1.8rem;
+        }
+
+        .gallery-label {
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            color: var(--color-sandstone);
+            font-style: italic;
+        }
+
+        /* Luxury Contact Form style */
+        .contact-form-rig {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin-top: 2.0rem;
+            background: rgba(10, 10, 10, 0.4);
+            border: 1px solid rgba(199, 160, 91, 0.12);
+            padding: 2.8rem;
+            border-radius: 24px;
+        }
+
+        .contact-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+
+        .contact-input {
+            background: rgba(20, 15, 10, 0.85);
+            border: 1px solid rgba(199, 160, 91, 0.2);
+            border-radius: 12px;
+            padding: 0.9rem 1.2rem;
+            color: var(--color-sandstone);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition-snappy);
+        }
+
+        .contact-input:focus {
+            border-color: var(--color-gold);
+            box-shadow: 0 0 15px rgba(199, 160, 91, 0.2);
+        }
+
+        .contact-textarea {
+            grid-column: span 2;
+            height: 120px;
+            resize: none;
+        }
+
+        .contact-submit-btn {
+            background: var(--color-gold);
+            color: var(--color-charcoal);
+            border: none;
+            padding: 1.0rem;
+            border-radius: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-snappy);
+            box-shadow: 0 8px 20px rgba(199, 160, 91, 0.15);
+        }
+
+        .contact-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(199, 160, 91, 0.35);
+        }
+
+        .contact-success-msg {
+            display: none;
+            text-align: center;
+            background: rgba(199, 160, 91, 0.1);
+            border: 1px solid var(--color-gold);
+            border-radius: 16px;
+            padding: 1.8rem;
+            animation: slide-up-reveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .contact-success-msg h3 {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            color: var(--color-gold);
+            margin-bottom: 0.3rem;
+        }
+
+        .contact-success-msg p {
+            font-size: 0.88rem;
+            color: var(--color-sandstone);
+        }
+
+        /* General layout additions for responsive widths */
+        @media (max-width: 960px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+            .offerings-grid { grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+            .collapsible-menu-wrapper { grid-column: span 2; }
+            .gallery-slideshow-wrapper { grid-column: span 2; }
+            .stats-panel { padding: 2.5rem 1.5rem; margin: 60px auto; }
+            .offerings-panel { padding: 2.5rem 1.5rem; margin: 60px auto; }
+        }
+
+        @media (max-width: 580px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .offerings-grid { grid-template-columns: 1fr; }
+            .collapsible-menu-wrapper { grid-column: span 1; }
+            .gallery-slideshow-wrapper { grid-column: span 1; }
+            .contact-form-row { grid-template-columns: 1fr; }
+            .contact-textarea { grid-column: span 1; }
+        }
+    </style>
+    <!-- Import Three.js core and add-ons -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
 </head>
 <body>
+    <!-- Stacked Sticky Header Console -->
+    <div class="fixed-header-container">
+        <!-- Layer 01: Top Contact strip coordinates -->
+        <div class="top-contact-bar">
+            <div class="top-contact-left">
+                <a href="https://instagram.com" class="top-contact-item" target="_blank" title="Instagram Profile">
+                    <span class="icon">📸</span>
+                    <span>@oakandolive.hyd</span>
+                </a>
+                <a href="tel:+919000055555" class="top-contact-item" title="Phone Call">
+                    <span class="icon">📞</span>
+                    <span class="label">Phone:</span>
+                    <span>+91 90000 55555</span>
+                </a>
+                <a href="mailto:concierge@oakandolive.in" class="top-contact-item" title="Email Inquiries">
+                    <span class="icon">✉️</span>
+                    <span class="label">Email:</span>
+                    <span>concierge@oakandolive.in</span>
+                </a>
+                <div class="top-contact-item" title="Courtyard Address">
+                    <span class="icon">📍</span>
+                    <span class="label">Address:</span>
+                    <span>Jubilee Hills, Hyderabad, India</span>
+                </div>
+            </div>
+            <div class="top-social-links">
+                <a href="https://instagram.com" class="top-social-icon" target="_blank" title="Instagram">📸</a>
+                <a href="https://facebook.com" class="top-social-icon" target="_blank" title="Facebook">📘</a>
+                <a href="https://youtube.com" class="top-social-icon" target="_blank" title="YouTube">📺</a>
+            </div>
+        </div>
+        
+        <!-- Layer 02: Main Glassmorphic Navbar -->
+        <div class="main-navbar">
+            <!-- Brand Logo Left -->
+            <a href="#hero" class="nav-brand" id="nav-brand-logo" onclick="smoothScrollTo('#hero', event)">
+                <span class="nav-brand-icon">🏺</span>
+                <span>OAK & OLIVE</span>
+            </a>
+            
+            <!-- Horizontal Links Center -->
+            <div class="nav-links-center">
+                <span class="nav-link-item active" onclick="smoothScrollTo('#hero', event)">Home</span>
+                <span class="nav-link-item" onclick="smoothScrollTo('#section-offerings', event, 'menu')">Menu</span>
+                <span class="nav-link-item" onclick="smoothScrollTo('#section-offerings', event, 'gallery')">Gallery</span>
+                <span class="nav-link-item" onclick="smoothScrollTo('#roastery', event)">Roastery</span>
+                <span class="nav-link-item" onclick="smoothScrollTo('#catering', event)">Catering</span>
+                <span class="nav-link-item" onclick="smoothScrollTo('#critiques', event)">Story</span>
+                <span class="nav-link-item" onclick="smoothScrollTo('#suites', event)">Suites</span>
+            </div>
+            
+            <!-- Right Golden Reservation Action & Hamburger Toggle -->
+            <div style="display: flex; align-items: center; gap: 1.0rem;">
+                <button class="nav-cta-btn" id="header-reserve-btn">
+                    🎫 Reserve Seat »
+                </button>
+                <button class="mobile-nav-toggle" id="mobile-nav-toggle-btn" aria-label="Toggle Navigation">
+                    ☰
+                </button>
+            </div>
+        </div>
+    </div>
 
-  <!-- React root target -->
-  <div id="root"></div>
+    <!-- Collapsible Mobile Drawer Overlay -->
+    <div class="mobile-drawer-overlay" id="mobile-drawer">
+        <div class="mobile-drawer-links">
+            <span class="mobile-drawer-link-item active" onclick="smoothScrollTo('#hero', event)">Home <span>»</span></span>
+            <span class="mobile-drawer-link-item" onclick="smoothScrollTo('#section-offerings', event, 'menu')">Menu <span>»</span></span>
+            <span class="mobile-drawer-link-item" onclick="smoothScrollTo('#section-offerings', event, 'gallery')">Gallery <span>»</span></span>
+            <span class="mobile-drawer-link-item" onclick="smoothScrollTo('#roastery', event)">Roastery <span>»</span></span>
+            <span class="mobile-drawer-link-item" onclick="smoothScrollTo('#catering', event)">Catering <span>»</span></span>
+            <span class="mobile-drawer-link-item" onclick="smoothScrollTo('#critiques', event)">Story <span>»</span></span>
+            <span class="mobile-drawer-link-item" onclick="smoothScrollTo('#suites', event)">Suites <span>»</span></span>
+        </div>
+        <div class="mobile-drawer-bottom">
+            <div>📞 +91 90000 55555</div>
+            <div>✉️ concierge@oakandolive.in</div>
+            <div>📍 Jubilee Hills, Hyderabad</div>
+        </div>
+    </div>
 
-  <!-- React project entry point -->
-  <script type="module" src="/src/main.jsx"></script>
+    <!-- Magnetic custom pointer systems -->
+    <div class="pointer-dot" id="pointer-dot"></div>
+    <div class="pointer-glow" id="pointer-glow"></div>
 
+    <!-- Interactive Ambient Synthesizer audio knobs -->
+    <div class="audio-dial-rig" id="synth-audio-btn" title="Synthesize spatial roastery chord progressions">
+      <div class="audio-knob"></div>
+      <span class="audio-label">Ambient Soundscape</span>
+    </div>
+
+    <div id="canvas-container"></div>
+    <div class="content">
+        <!-- Section 01: Hero Welcome (Hero section) -->
+        <div class="hero" id="hero">
+            <h1>OAK & OLIVE</h1>
+            <p>Mediterranean‑Deccani • Warmth • Craft Coffee</p>
+            <div class="scroll-hint">▼ scroll to explore ▼</div>
+        </div>
+
+        <!-- Section 02: Sanctuary Pillars (Our Pillars) -->
+        <div class="menu-panel scroll-section" id="pillars" style="margin-right: auto; max-width: 800px;">
+            <div class="page-header-ref">SANCTUARY PILLARS • EXQUISITE COORDINATES</div>
+            <h2 style="font-family: var(--font-serif); font-size: 2.2rem; font-weight: 500; margin-bottom: 1.0rem;">Experience Golden Hour Serenity & Fresh Roastery Aromas</h2>
+            <p style="font-weight: 300; font-size: 1.05rem; color: #d4b88a;">Step into our sun-drenched sandstone arches. We blend premium Mediterranean flavours with Deccani warmth and custom roasts.</p>
+            
+            <div class="pillars-grid">
+                <div class="pillar-card">
+                    <h3>🥞 All-Day Deccani Breakfast</h3>
+                    <p>Whipped saffron butter, homemade cardamom babkas, and local raw forest honey served from morning to night.</p>
+                </div>
+                <div class="pillar-card">
+                    <h3>🥪 Sourdough Tartines & Basque Cakes</h3>
+                    <p>Open sourdough baguettes with pressed local avocados, truffle mushrooms, and our town-famous Basque burnt cheesecakes.</p>
+                </div>
+                <div class="pillar-card">
+                    <h3>🍸 Elixirs for Every Mood</h3>
+                    <p>From single-origin sea salt cocoas to cold cranberry coffee tonics and Deccani cardamom lattes.</p>
+                </div>
+                <div class="pillar-card">
+                    <h3>☕ Single-Origin Specialty Coffee</h3>
+                    <p>Hand-picked beans from organic Indian estates, roasted on-site at exact temperatures by master cuppers.</p>
+                </div>
+                <div class="pillar-card">
+                    <h3>🪴 Limewash Courtyard Ambience</h3>
+                    <p>Rustic Mediterranean lime plaster arches meeting handwoven rattan under slow shifting shadow drifts.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 03: Roastery Passion (Our Passion) -->
+        <div class="menu-panel scroll-section" id="roastery" style="margin-left: auto; max-width: 800px;">
+            <div class="page-header-ref">OUR ARTISANAL HEART • THE ROASTERY CORE</div>
+            <h2 style="font-family: var(--font-serif); font-size: 2.2rem; font-weight: 500; margin-bottom: 1.0rem;">Our Passion in Every Cup & on Every Plate</h2>
+            <p style="font-weight: 300; font-size: 1.05rem; color: #d4b88a; line-height: 1.75; margin-bottom: 1.5rem;">
+                At Oak & Olive, every beverage and dish is a culinary narrative. Our hand-thrown ceramic mugs catch shifting sunset rays while our kitchen combines Deccani spice coordinates with cold-pressed olive oils and organic grains.
+            </p>
+            <p style="font-weight: 300; font-size: 1.05rem; color: #d4b88a; line-height: 1.75;">
+                We source our cacao direct from single-estate farms in southern India, matching it with 55% and 70% Belgian chocolate to craft a rich, thick hot chocolate blend that has become Jubilee Hills' signature landmark.
+            </p>
+        </div>
+
+        <!-- Section 04: Philosophy & Testimonials (Testimonials) -->
+        <div class="menu-panel scroll-section" id="critiques" style="margin-right: auto; max-width: 800px;">
+            <div class="page-header-ref">GUEST CRITIQUES • WHAT WE MEAN TO YOU</div>
+            <h2 style="font-family: var(--font-serif); font-size: 2.2rem; font-weight: 500; margin-bottom: 1.0rem;">What Does Oak & Olive Mean to You?</h2>
+            
+            <div class="testimonial-carousel">
+                <div class="testimonial-quote">
+                    <p class="quote-text">An ultra-luxury sanctuary that merges limewash minimalism with pure sensory delight. Their Belgian cocoa paired with physical spatial acoustics is Hyderabad's best-kept secret.</p>
+                    <span class="quote-author">— Vogue India Dining Guide</span>
+                </div>
+                <div class="testimonial-quote">
+                    <p class="quote-text">The pottery-thrown speckled mug catches the sun drifts beautifully. Drinking their Deccani Cardamom Latte under the olive trees feels like a trip to the sun-soaked Mediterranean.</p>
+                    <span class="quote-author">— Culinary critic, Deccan Chronicle</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 05: Roastery Statistics (Our Numbers) -->
+        <div class="stats-panel scroll-section" id="metrics">
+            <div class="page-header-ref">THE METRICS OF COLD & HOT CRAFT • THE METRICS</div>
+            <h2 style="font-family: var(--font-serif); font-size: 2.4rem; font-weight: 500; color: var(--color-sandstone);">Our Craft Metrics Speak Clearly</h2>
+            <p style="color: #d4b88a; font-weight: 300; max-width: 600px; margin: 0.5rem auto 0 auto; font-size: 0.95rem;">Precision in roasting, premium sizing, and organic purity defines our roastery pillars.</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">1200+</div>
+                    <div class="stat-label">Daily Roasts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">14</div>
+                    <div class="stat-label">Origin Beans</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">85%</div>
+                    <div class="stat-label">Limewash Purity</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">4.9★</div>
+                    <div class="stat-label">Guest Rating</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 06: Offerings Grid (Our Services) -->
+        <div class="offerings-panel scroll-section" id="section-offerings">
+            <div class="page-header-ref" style="text-align: center;">OUR PREMIUM SERVICES • WHAT WE PREPARED</div>
+            <h2 style="font-family: var(--font-serif); font-size: 2.4rem; font-weight: 500; color: var(--color-sandstone); text-align: center;">Curated Offerings & Courtyard Explorations</h2>
+            <p style="color: #d4b88a; font-weight: 300; max-width: 600px; margin: 0.5rem auto 3.0rem auto; font-size: 0.95rem; text-align: center;">Click on individual service tabs below to unfold menus, visual courtyard slideshows, or booking channels.</p>
+            
+            <div class="offerings-grid">
+                <!-- 06.1 Card: The Roastery Menu -->
+                <div class="offering-card" onclick="toggleMenuAccordion()" id="card-roastery-menu">
+                    <span class="offering-icon">☕</span>
+                    <h3>The Roastery Menu</h3>
+                    <p>Explore our signature 55% Belgian Hot Chocolates, iced Spanish lattes, butter croissants, and Aglio E Olio spaghettis.</p>
+                    <span class="offering-action" id="action-text-menu">Unfold Menu ▼</span>
+                </div>
+                
+                <!-- 06.2 Card: Courtyard Gallery -->
+                <div class="offering-card" onclick="toggleGalleryAccordion()" id="card-roastery-gallery">
+                    <span class="offering-icon">🏺</span>
+                    <h3>Courtyard Gallery</h3>
+                    <p>Immerse in visual captures of our rustic limestone pillars, curated pottery, rattan accents, and warm sandstone lighting.</p>
+                    <span class="offering-action" id="action-text-gallery">Open Gallery ▼</span>
+                </div>
+                
+                <!-- 06.3 Card: Acoustic Sufi Nights -->
+                <div class="offering-card" onclick="openReservationModal()" id="card-roastery-events">
+                    <span class="offering-icon">🎶</span>
+                    <h3>Acoustic Sufi Nights</h3>
+                    <p>Secure premium seating for our weekly sunset acoustic strings, Sufi chord progressions, and roasting masterclasses.</p>
+                    <span class="offering-action">Reserve Seat 🎫</span>
+                </div>
+                
+                <!-- 06.4 Card: Luxury Bistro Catering -->
+                <div class="offering-card" onclick="scrollToContactForm()" id="card-roastery-catering">
+                    <span class="offering-icon">🍽️</span>
+                    <h3>Luxury Catering</h3>
+                    <p>Bring our single-origin pour-over bars, signature cocoas, and curated bistro table plating to your private Jubilee Hills banquets.</p>
+                    <span class="offering-action">Send Inquiry ✉</span>
+                </div>
+
+                <!-- 06.1 Accordion Panel: Actual Menu Layout Grid (Nested Here!) -->
+                <div class="collapsible-menu-wrapper" id="menu-accordion-panel">
+                    <div class="menu-panel" style="margin: 0; padding: 3.5rem; background: rgba(10, 10, 10, 0.6);">
+                        <div class="menu-section" style="background: rgba(199, 160, 91, 0.03); padding: 1.5rem; border-radius: 20px; border: 1px solid rgba(199, 160, 91, 0.1); margin-bottom: 2.5rem;">
+                            <h2 style="border-left-color: var(--color-gold);">👑 SIGNATURE STAR <span style="font-size:0.9rem; color: var(--color-gold); font-weight: 300;">(town‑famous bestseller)</span></h2>
+                            <div class="menu-grid">
+                                <div class="menu-item signature-item" onmouseenter="actuateMugGlow(true)" onmouseleave="actuateMugGlow(false)"><span class="item-name">Classic 55% Belgian Hot Chocolate</span><span class="item-price">₹340</span></div>
+                                <div class="menu-item signature-item" onmouseenter="actuateMugGlow(true)" onmouseleave="actuateMugGlow(false)"><span class="item-name">Signature 70% Dark & Sea Salt Cocoa</span><span class="item-price">₹360</span></div>
+                                <div class="menu-item signature-item" onmouseenter="actuateMugGlow(true)" onmouseleave="actuateMugGlow(false)"><span class="item-name">Oak & Olive S'mores Cocoa <span class="badge">⭐ Bestseller</span></span><span class="item-price">₹380</span></div>
+                            </div>
+                        </div>
+
+                        <div class="menu-section">
+                            <h2>☕ ESPRESSO BAR</h2>
+                            <div class="menu-grid">
+                                <div class="menu-item"><span class="item-name">Espresso (Double Shot)</span><span class="item-price">₹180</span></div>
+                                <div class="menu-item"><span class="item-name">Cappuccino / Flat White</span><span class="item-price">₹240</span></div>
+                                <div class="menu-item"><span class="item-name">Deccani Cardamom Latte</span><span class="item-price">₹260</span></div>
+                                <div class="menu-item"><span class="item-name">Iced Spanish Latte</span><span class="item-price">₹285</span></div>
+                                <div class="menu-item"><span class="item-name">Cranberry Coffee Tonic</span><span class="item-price">₹265</span></div>
+                            </div>
+                        </div>
+
+                        <div class="menu-section">
+                            <h2>🥐 BAKEHOUSE</h2>
+                            <div class="menu-grid">
+                                <div class="menu-item"><span class="item-name">Traditional Butter Croissant</span><span class="item-price">₹165</span></div>
+                                <div class="menu-item"><span class="item-name">Almond Frangipane Croissant</span><span class="item-price">₹210</span></div>
+                                <div class="menu-item"><span class="item-name">Classic Tiramisu Verrine</span><span class="item-price">₹220</span></div>
+                                <div class="menu-item"><span class="item-name">Basque Burnt Cheesecake</span><span class="item-price">₹280</span></div>
+                            </div>
+                        </div>
+
+                        <div class="menu-section">
+                            <h2>🥑 ALL‑DAY KITCHEN</h2>
+                            <div class="menu-grid">
+                                <div class="menu-item"><span class="item-name">Pesto Mozzarella Croissant Sandwich</span><span class="item-price">₹345</span></div>
+                                <div class="menu-item"><span class="item-name">Avocado & Beetroot Tartine</span><span class="item-price">₹360</span></div>
+                                <div class="menu-item"><span class="item-name">Truffle Mushroom Bruschetta</span><span class="item-price">₹350</span></div>
+                                <div class="menu-item"><span class="item-name">Classic Margherita Pizza (12")</span><span class="item-price">₹485</span></div>
+                                <div class="menu-item"><span class="item-name">Aglio E Olio Spaghetti</span><span class="item-price">₹475</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 06.2 Accordion Panel: Courtyard Photo Slideshow Grid -->
+                <div class="gallery-slideshow-wrapper" id="gallery-accordion-panel">
+                    <div class="gallery-slider-row">
+                        <div class="gallery-slide-card" onclick="synthesizeSpatialChime([500])">
+                            <span class="gallery-icon">🏺</span>
+                            <span class="gallery-label">Clay Terracotta Pots</span>
+                        </div>
+                        <div class="gallery-slide-card" onclick="synthesizeSpatialChime([550])">
+                            <span class="gallery-icon">🪴</span>
+                            <span class="gallery-label">Shed Olive Palms</span>
+                        </div>
+                        <div class="gallery-slide-card" onclick="synthesizeSpatialChime([600])">
+                            <span class="gallery-icon">🪵</span>
+                            <span class="gallery-label">Woven Rattan Details</span>
+                        </div>
+                        <div class="gallery-slide-card" onclick="synthesizeSpatialChime([650])">
+                            <span class="gallery-icon">🪟</span>
+                            <span class="gallery-label">Limewash Archways</span>
+                        </div>
+                        <div class="gallery-slide-card" onclick="synthesizeSpatialChime([700])">
+                            <span class="gallery-icon">⛲</span>
+                            <span class="gallery-label">Courtyard Water Basin</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 07: Beyond Coffee Experience (Beyond Coffee) -->
+        <div class="menu-panel scroll-section" id="beyond" style="margin-left: auto; max-width: 800px;">
+            <div class="page-header-ref">BEYOND THE BREW • EXPERIENCE MORE THAN COFFEE</div>
+            <h2 style="font-family: var(--font-serif); font-size: 2.2rem; font-weight: 500; margin-bottom: 1.0rem;">A Sensory Journey of Limestone & Sound</h2>
+            <p style="font-weight: 300; font-size: 1.05rem; color: #d4b88a; line-height: 1.75; margin-bottom: 1.5rem;">
+                Oak & Olive is built as a multisensory acoustic retreat. From the deep twilight drone synthesized dynamically via our dials, to the slow orbital golden sunbeams casting shadows of olive trees on slate paved tiles, every detail coordinates to soothe the soul.
+            </p>
+            <p style="font-weight: 300; font-size: 1.05rem; color: #d4b88a; line-height: 1.75;">
+                We invite you to scroll slowly, listen deeply, and allow our spatial soundscape notes to wash over you while you explore the digital reflection of our sanctuary.
+            </p>
+        </div>
+
+        <!-- Section 08: Bespoke Catering Solutions (Catering) -->
+        <div class="menu-panel scroll-section" id="catering" style="margin-right: auto; max-width: 800px;">
+            <div class="page-header-ref">LUXURY CATERING • EVENTS & SOLUTIONS</div>
+            <h2 style="font-family: var(--font-serif); font-size: 2.2rem; font-weight: 500; margin-bottom: 1.0rem;">Bespoke Events & Complete Turnkey Bistro Plating</h2>
+            <p style="font-weight: 300; font-size: 1.05rem; color: #d4b88a; line-height: 1.65; margin-bottom: 2.0rem;">
+                We provide premium tailor-made catering solutions for high-end corporate gatherings, private art gallery showcases, and luxury banquets in Hyderabad.
+            </p>
+            
+            <div class="pillars-grid">
+                <div class="pillar-card" style="border-left-color: #d4b88a;">
+                    <h3>🔑 Complete Turnkey Banquets (All-Inclusive Coordination)</h3>
+                    <p>We handle everything: physical layouting, bespoke floral arrangements, mobile single-origin espresso bars, and a private chef pastry team.</p>
+                </div>
+                <div class="pillar-card" style="border-left-color: #d4b88a;">
+                    <h3>🎨 Custom Deccani-Mediterranean Platters (Bespoke Menu Design)</h3>
+                    <p>A highly customized gourmet menu designed specifically to match your event theme, complete with cocoa tasting sessions and sourdough bars.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 09: Sanctuary Suites Lodging (Lodging) -->
+        <div class="menu-panel scroll-section" id="suites" style="margin-left: auto; max-width: 800px;">
+            <div class="page-header-ref">COURTYARD SUITES • LUXURY LODGING</div>
+            <h2 style="font-family: var(--font-serif); font-size: 2.2rem; font-weight: 500; margin-bottom: 1.0rem;">Extend the Serenity at Our Limewash Guest Suites</h2>
+            <p style="font-weight: 300; font-size: 1.05rem; color: #d4b88a; line-height: 1.75; margin-bottom: 1.5rem;">
+                Extend your Oak & Olive experience. Perched gracefully above the stone arches, our premium limewash lodging suite offers a private sanctuary for overnight stays.
+            </p>
+            <p style="font-weight: 300; font-size: 1.05rem; color: #d4b88a; line-height: 1.75; margin-bottom: 2.0rem;">
+                Wake up to the rich aroma of roasted coffee and cardamoms, step onto a private balcony overlooking the limestone fountain view, and enjoy a curated room-service breakfast menu.
+            </p>
+            <button class="booking-submit-btn" style="width: auto; padding: 0.9rem 2.0rem;" onclick="openReservationModal()">Book Guest Suite</button>
+        </div>
+
+        <!-- Section 10: Pen a Note Form (Contact Form) -->
+        <div class="menu-panel scroll-section" id="section-contact" style="margin: 120px auto; max-width: 900px; padding: 4.5rem;">
+            <div class="page-header-ref" style="text-align: center;">WE ARE HERE FOR YOU • ALWAYS AT YOUR SERVICE</div>
+            <h2 style="font-family: var(--font-serif); font-size: 2.4rem; font-weight: 500; color: var(--color-sandstone); text-align: center; margin-bottom: 0.5rem;">Pen a Message to Our Concierge</h2>
+            <p style="color: #d4b88a; font-weight: 300; text-align: center; font-size: 0.95rem;">Submit your inquiries for table bookings, private Sufi events, or bistro catering coordination.</p>
+            
+            <div class="contact-success-msg" id="contact-success-panel">
+                <h3>Message Sent Cleanly</h3>
+                <p>Our concierge will coordinate with you via email within the hour. Thank you.</p>
+            </div>
+
+            <form class="contact-form-rig" id="contact-concierge-form" onsubmit="event.preventDefault(); return handleContactSubmit();">
+                <div class="contact-form-row">
+                    <div class="form-group">
+                        <label for="contact-name" style="font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; color: var(--color-sandstone);">Full Name</label>
+                        <input type="text" id="contact-name" class="contact-input" placeholder="e.g. Nithin R." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contact-email" style="font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; color: var(--color-sandstone);">Email Coordinates</label>
+                        <input type="email" id="contact-email" class="contact-input" placeholder="e.g. nithin@gmail.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 0.5rem;">
+                    <label for="contact-inquiry" style="font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; color: var(--color-sandstone);">Inquiry Coordinates</label>
+                    <select id="contact-inquiry" class="contact-input" style="appearance: none; background-image: url('data:image/svg+xml;utf8,<svg fill=\'%23c7a05b\' height=\'24\' viewBox=\'0 0 24 24\' width=\'24\' xmlns=\'http://www.w3.org/2000/svg\'><path d=\'M7 10l5 5 5-5z\'/></svg>'); background-repeat: no-repeat; background-position: right 1.2rem center;" required>
+                        <option value="reservation">Sanctuary Table Booking</option>
+                        <option value="catering">Luxury Event Catering</option>
+                        <option value="suites">Sanctuary Guest Suites</option>
+                        <option value="feedback">General Feedback</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" style="margin-top: 0.5rem;">
+                    <label for="contact-msg" style="font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; color: var(--color-sandstone);">Your Note</label>
+                    <textarea id="contact-msg" class="contact-input contact-textarea" placeholder="Describe your inquiry details..." required></textarea>
+                </div>
+                
+                <button type="submit" class="contact-submit-btn">Send Message ✉</button>
+            </form>
+        </div>
+
+    <!-- Luxury Multi-Column Footer System -->
+    <footer class="luxury-footer">
+        <div class="footer-grid">
+            <!-- Brand Column -->
+            <div class="footer-brand-col">
+                <h3>OAK & OLIVE</h3>
+                <p>A high-end culinary sanctuary blending warm limewash arches with curated Deccani specialty roasts and single-estate chocolates.</p>
+                <div class="footer-social-row">
+                    <a href="https://instagram.com" class="footer-social-circle" target="_blank" title="Instagram">📸</a>
+                    <a href="https://facebook.com" class="footer-social-circle" target="_blank" title="Facebook">📘</a>
+                    <a href="https://youtube.com" class="footer-social-circle" target="_blank" title="YouTube">📺</a>
+                </div>
+            </div>
+            
+            <!-- Quick Sitemap Links -->
+            <div>
+                <h4 class="footer-title">Navigation</h4>
+                <div class="footer-links">
+                    <span class="footer-link-item" onclick="smoothScrollTo('#hero', event)">Home</span>
+                    <span class="footer-link-item" onclick="smoothScrollTo('#section-offerings', event, 'menu')">Menu</span>
+                    <span class="footer-link-item" onclick="smoothScrollTo('#section-offerings', event, 'gallery')">Gallery</span>
+                    <span class="footer-link-item" onclick="smoothScrollTo('#roastery', event)">Roastery</span>
+                    <span class="footer-link-item" onclick="smoothScrollTo('#catering', event)">Catering</span>
+                </div>
+            </div>
+            
+            <!-- More Links -->
+            <div>
+                <h4 class="footer-title">Reflections</h4>
+                <div class="footer-links">
+                    <span class="footer-link-item" onclick="smoothScrollTo('#critiques', event)">Story</span>
+                    <span class="footer-link-item" onclick="smoothScrollTo('#suites', event)">Lodging Suites</span>
+                    <span class="footer-link-item" onclick="smoothScrollTo('#section-contact', event)">Concierge Form</span>
+                    <span class="footer-link-item" onclick="openReservationModal()">Book Seating</span>
+                </div>
+            </div>
+            
+            <!-- Hours & Location -->
+            <div>
+                <h4 class="footer-title">Sanctuary Hours</h4>
+                <div class="footer-info-text" style="margin-bottom: 1.5rem;">
+                    <strong>Open Daily</strong><br>
+                    8:00 AM – 11:00 PM<br>
+                    Jubilee Hills, Hyderabad
+                </div>
+                <h4 class="footer-title" style="margin-bottom: 0.8rem;">Synthesizer Status</h4>
+                <div class="footer-info-text" style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--color-gold);">
+                    ● Ambient Soundscape Online
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Coordinates -->
+        <div class="footer-bottom">
+            <div>&copy; 2026 Oak & Olive. All Rights Reserved.</div>
+            <div class="footer-bottom-right">
+                <a href="#" onclick="event.preventDefault(); openReservationModal();">Reservation Coordinates</a>
+                <span>•</span>
+                <a href="#section-contact" onclick="smoothScrollTo('#section-contact', event)">Concierge Channels</a>
+            </div>
+        </div>
+    </footer>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        
+        // --- Setup Scene, Camera, WebGLRenderer ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0A0A0A); // Sleek luxury dark mode
+        scene.fog = new THREE.FogExp2(0x0A0A0A, 0.012);
+        
+        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 50);
+        camera.position.set(0, 1.2, 4.8);
+        camera.lookAt(0, 0.8, 0);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 3));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap; // soft depth shadows
+        container.appendChild(renderer.domElement);
+        
+        // --- UnrealBloomPass Configuration for Cinematic Dream Glows ---
+        const renderScene = new RenderPass(scene, camera);
+        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.2, 0.4, 0.8);
+        bloomPass.threshold = 0.1;
+        bloomPass.strength = 0.65; // glowing toasted marshmallows
+        bloomPass.radius = 0.6;
+        const effectComposer = new EffectComposer(renderer);
+        effectComposer.addPass(renderScene);
+        effectComposer.addPass(bloomPass);
+        
+        // --- Lighting Rig (Warm golden hour, fill, rim, and back lights) ---
+        const ambient = new THREE.AmbientLight(0x332211, 0.45);
+        scene.add(ambient);
+        
+        const goldenSun = new THREE.DirectionalLight(0xFFCC99, 1.3);
+        goldenSun.position.set(4, 7, 2);
+        goldenSun.castShadow = true;
+        goldenSun.shadow.mapSize.width = goldenSun.shadow.mapSize.height = 2048;
+        goldenSun.shadow.bias = -0.0006;
+        scene.add(goldenSun);
+        
+        const fillLight = new THREE.PointLight(0xCC8855, 0.6);
+        fillLight.position.set(-2, 2, 3);
+        scene.add(fillLight);
+        
+        const rimLight = new THREE.PointLight(0xFFAA66, 0.8);
+        rimLight.position.set(2, 3, -2);
+        scene.add(rimLight);
+
+        const backWarm = new THREE.PointLight(0xAA6644, 0.5);
+        backWarm.position.set(0, 1.5, -3);
+        scene.add(backWarm);
+
+        // Core PointLight representing inner mug glow
+        const innerMugSpot = new THREE.PointLight(0xFFB15B, 0.0, 4, 1.8);
+        innerMugSpot.position.set(0, 0.6, 0);
+        scene.add(innerMugSpot);
+
+        // --- Ground reference paved helper floor (Receives shadows) ---
+        const gridHelper = new THREE.GridHelper(15, 24, 0xc7a05b, 0xa57c3c);
+        gridHelper.position.y = -0.6;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.18;
+        scene.add(gridHelper);
+
+        // ====================================================
+        // PHOTOREALISTIC BACKGROUND UPGRADES (PARALLAX & DEPTH)
+        // ====================================================
+
+        // 1. Procedural Twilight Sunset Sky Dome (Horizon sunset gradient)
+        const skyGeo = new THREE.SphereGeometry(25, 32, 15);
+        const skyCanvas = document.createElement('canvas');
+        skyCanvas.width = 1; skyCanvas.height = 256;
+        const sCtx = skyCanvas.getContext('2d');
+        const skyGrad = sCtx.createLinearGradient(0, 0, 0, 256);
+        skyGrad.addColorStop(0, '#04040a');    // deep dark sky top
+        skyGrad.addColorStop(0.5, '#1e140f');  // warm sunset twilight
+        skyGrad.addColorStop(1.0, '#3d2516');  // golden sun horizon glow
+        sCtx.fillStyle = skyGrad;
+        sCtx.fillRect(0, 0, 1, 256);
+        const skyTex = new THREE.CanvasTexture(skyCanvas);
+        const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false });
+        const sky = new THREE.Mesh(skyGeo, skyMat);
+        scene.add(sky);
+
+        // 2. Far Courtyard Stone Wall (Catching deep parallax shadows)
+        const wallCanvas = document.createElement('canvas');
+        wallCanvas.width = 512; wallCanvas.height = 512;
+        const wCtx = wallCanvas.getContext('2d');
+        wCtx.fillStyle = '#14110F'; // warm slate stone blocks base
+        wCtx.fillRect(0, 0, 512, 512);
+        wCtx.strokeStyle = 'rgba(199, 160, 91, 0.08)'; // faint golden stone mortar seams
+        wCtx.lineWidth = 4.0;
+        // procedural brick laying pattern
+        for(let y = 0; y < 512; y += 64) {
+            wCtx.beginPath();
+            wCtx.moveTo(0, y);
+            wCtx.lineTo(512, y);
+            wCtx.stroke();
+            const offset = (y / 64) % 2 === 0 ? 0 : 64;
+            for(let x = offset; x < 512 + 64; x += 128) {
+                wCtx.beginPath();
+                wCtx.moveTo(x, y);
+                wCtx.lineTo(x, y + 64);
+                wCtx.stroke();
+            }
+        }
+        const wallTex = new THREE.CanvasTexture(wallCanvas);
+        const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9, metalness: 0.1 });
+        const backWall = new THREE.Mesh(new THREE.PlaneGeometry(28, 12), wallMat);
+        backWall.position.set(0, 5.0, -8.0); // placed deep behind archway
+        backWall.receiveShadow = true;
+        scene.add(backWall);
+
+        // 3. 3D Background Courtyard Props: Terracotta Olive Trees Planters
+        function buildTerracottaOliveTree(x, z, scale = 1.0) {
+            const treeGroup = new THREE.Group();
+            treeGroup.position.set(x, -0.6, z);
+            treeGroup.scale.set(scale, scale, scale);
+
+            // Terracotta Pot Planter
+            const potGeo = new THREE.CylinderGeometry(0.5, 0.38, 0.8, 16);
+            const potMat = new THREE.MeshStandardMaterial({ color: 0xC85C43, roughness: 0.85, metalness: 0.1 });
+            const pot = new THREE.Mesh(potGeo, potMat);
+            pot.position.y = 0.4;
+            pot.castShadow = true;
+            pot.receiveShadow = true;
+            treeGroup.add(pot);
+
+            // Soil
+            const soilGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.05, 16);
+            const soilMat = new THREE.MeshStandardMaterial({ color: 0x221812, roughness: 0.9 });
+            const soil = new THREE.Mesh(soilGeo, soilMat);
+            soil.position.y = 0.78;
+            treeGroup.add(soil);
+
+            // Trunk with segment curves
+            const trunkGroup = new THREE.Group();
+            trunkGroup.position.y = 0.8;
+            const segH = 0.55;
+            let curY = 0;
+            let curX = 0;
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5C4033, roughness: 0.9 });
+            for(let i=0; i<4; i++) {
+                const rad = 0.08 * (1.0 - i * 0.15);
+                const seg = new THREE.Mesh(new THREE.CylinderGeometry(rad-0.01, rad, segH, 8), trunkMat);
+                seg.position.set(curX, curY + segH/2, 0);
+                const angle = 0.12 * Math.sin(i * 1.5 + 0.5);
+                seg.rotation.z = angle;
+                trunkGroup.add(seg);
+                curY += segH * Math.cos(angle);
+                curX += segH * Math.sin(angle);
+            }
+
+            // Olive leaves clusters
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x54624D, roughness: 0.75, emissive: 0x242D21, emissiveIntensity: 0.05 });
+            const foliage = new THREE.Group();
+            foliage.position.set(curX, curY, 0);
+            const leafClusters = [
+                { x: 0, y: 0.2, z: 0, r: 0.7 },
+                { x: -0.4, y: 0, z: 0.3, r: 0.5 },
+                { x: 0.4, y: 0, z: -0.3, r: 0.5 },
+                { x: 0.2, y: -0.2, z: 0.4, r: 0.4 },
+                { x: -0.3, y: -0.2, z: -0.4, r: 0.4 },
+                { x: 0, y: 0.5, z: 0.1, r: 0.6 }
+            ];
+            leafClusters.forEach(c => {
+                const sphere = new THREE.Mesh(new THREE.SphereGeometry(c.r, 16, 16), leafMat);
+                sphere.position.set(c.x, c.y, c.z);
+                sphere.castShadow = true;
+                foliage.add(sphere);
+            });
+            trunkGroup.add(foliage);
+            treeGroup.add(trunkGroup);
+
+            scene.add(treeGroup);
+        }
+
+        // 4. 3D Background Cafe Seating (Bistro table and chairs)
+        function buildCafeSeating(x, z, rotY = 0) {
+            const seatGroup = new THREE.Group();
+            seatGroup.position.set(x, -0.6, z);
+            seatGroup.rotation.y = rotY;
+
+            const woodMat = new THREE.MeshStandardMaterial({ color: 0x4A3525, roughness: 0.65 });
+            const metalMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.5, metalness: 0.8 });
+
+            // Table
+            const table = new THREE.Group();
+            const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.03, 16), metalMat);
+            tableBase.castShadow = true;
+            table.add(tableBase);
+            const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 8), metalMat);
+            tableLeg.position.y = 0.55;
+            tableLeg.castShadow = true;
+            table.add(tableLeg);
+            const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.04, 32), new THREE.MeshStandardMaterial({ color: 0x1F2120, roughness: 0.8 }));
+            tableTop.position.y = 1.12;
+            tableTop.castShadow = true;
+            tableTop.receiveShadow = true;
+            table.add(tableTop);
+            seatGroup.add(table);
+
+            // Rustic Chair
+            const chair = new THREE.Group();
+            chair.position.set(-0.85, 0, 0);
+            chair.rotation.y = Math.PI / 2;
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.04, 0.44), woodMat);
+            seat.position.y = 0.55;
+            seat.castShadow = true;
+            chair.add(seat);
+            const back = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.44), woodMat);
+            back.position.set(-0.2, 0.8, 0);
+            back.castShadow = true;
+            chair.add(back);
+            const legGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.55, 8);
+            for(let cx = -0.18; cx <= 0.18; cx += 0.36) {
+                for(let cz = -0.18; cz <= 0.18; cz += 0.36) {
+                    const leg = new THREE.Mesh(legGeo, metalMat);
+                    leg.position.set(cx, 0.275, cz);
+                    leg.castShadow = true;
+                    chair.add(leg);
+                }
+            }
+            seatGroup.add(chair);
+            scene.add(seatGroup);
+        }
+
+        // Spawn background props to create layered deep parallax
+        buildTerracottaOliveTree(-3.5, -4.5, 1.05); // Left tree
+        buildTerracottaOliveTree(3.5, -4.8, 0.95);   // Right tree
+        buildCafeSeating(-2.8, -6.5, 0.8);          // Left table/chair set
+        buildCafeSeating(2.8, -6.0, -0.6);           // Right table/chair set
+
+        // --- 1. Signature Hero Mug Construction ---
+        
+        // Procedural Two-Tone Speckled Stoneware Glaze Texture
+        function createMugGlazeTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 1024;
+            const ctx = canvas.getContext('2d');
+            
+            // Cream glaze base
+            ctx.fillStyle = '#faf6ef';
+            ctx.fillRect(0, 0, 1024, 1024);
+            
+            // Subtle clay throwing ridges horizontal gradient bands
+            for (let y = 0; y < 1024; y += 16) {
+                const shade = Math.sin(y * 0.05) * 3;
+                ctx.fillStyle = `rgba(0, 0, 0, ${0.01 + shade * 0.002})`;
+                ctx.fillRect(0, y, 1024, 8);
+            }
+            
+            // Ceramic speckling
+            ctx.fillStyle = 'rgba(60, 50, 40, 0.3)';
+            for (let i = 0; i < 1200; i++) {
+                const rx = Math.random() * 1024;
+                const ry = Math.random() * 1024;
+                const rRadius = 0.5 + Math.random() * 1.5;
+                ctx.beginPath();
+                ctx.arc(rx, ry, rRadius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Wavy organic transition boundary for raw terracotta clay base (bottom 32%)
+            const boundaryY = 700; // ~68% down
+            ctx.fillStyle = '#b35942'; // Raw terracotta base color
+            ctx.beginPath();
+            ctx.moveTo(0, 1024);
+            ctx.lineTo(0, boundaryY);
+            for (let x = 0; x <= 1024; x += 16) {
+                const wave = Math.sin(x * 0.02) * 12 + Math.cos(x * 0.007) * 8 + (Math.random() - 0.5) * 3;
+                ctx.lineTo(x, boundaryY + wave);
+            }
+            ctx.lineTo(1024, 1024);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Texture the raw terracotta bottom (sponge/clay grain effect)
+            ctx.fillStyle = 'rgba(130, 60, 40, 0.2)';
+            for (let i = 0; i < 4000; i++) {
+                const rx = Math.random() * 1024;
+                const ry = 680 + Math.random() * (1024 - 680);
+                const rRadius = 1.0 + Math.random() * 2.0;
+                ctx.beginPath();
+                ctx.arc(rx, ry, rRadius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Terracotta speckling (dark iron spots)
+            ctx.fillStyle = 'rgba(40, 20, 15, 0.4)';
+            for (let i = 0; i < 600; i++) {
+                const rx = Math.random() * 1024;
+                const ry = 680 + Math.random() * (1024 - 680);
+                const rRadius = 0.5 + Math.random() * 1.0;
+                ctx.beginPath();
+                ctx.arc(rx, ry, rRadius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // Procedural Bump Map for Pottery-wheel Throwing Rings & clay rough grain
+        function createMugBumpMap() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            
+            // Neutral grey base (no bump)
+            ctx.fillStyle = '#808080';
+            ctx.fillRect(0, 0, 512, 512);
+            
+            // Potter's wheel horizontal throwing rings (ridges)
+            for (let y = 0; y < 512; y += 12) {
+                const amp = Math.sin(y * 0.08) * 8;
+                ctx.fillStyle = `rgb(${128 + amp}, ${128 + amp}, ${128 + amp})`;
+                ctx.fillRect(0, y, 512, 6);
+            }
+            
+            // Faint clay micro-grain noise for the raw terracotta bottom (bottom 32%)
+            ctx.fillStyle = 'rgba(80, 80, 80, 0.15)';
+            for (let i = 0; i < 5000; i++) {
+                const rx = Math.random() * 512;
+                const ry = 340 + Math.random() * 172; // bottom part
+                const rRadius = 0.5 + Math.random() * 1.0;
+                ctx.beginPath();
+                ctx.arc(rx, ry, rRadius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        // Procedural Latte Art Texture (Rich Espresso Crema + Rosette Heart Foam)
+        function createLatteArtTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            
+            // 1. Deep Espresso Crema Base Gradient
+            const grad = ctx.createRadialGradient(256, 256, 20, 256, 256, 256);
+            grad.addColorStop(0, '#5f351e'); // Rich warm brown crema center
+            grad.addColorStop(0.7, '#4e2c1a'); // Deep dark espresso crema
+            grad.addColorStop(1.0, '#361e11'); // Darkest rim crema
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 512);
+            
+            // 2. Concentric micro-foam rings (lighter brown/beige swirls)
+            ctx.strokeStyle = 'rgba(212, 172, 137, 0.25)';
+            ctx.lineWidth = 14;
+            for(let r = 60; r < 230; r += 45) {
+                ctx.beginPath();
+                ctx.arc(256, 256, r + Math.sin(r)*8, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            
+            // 3. Procedural milk foam heart rosette (center latte art)
+            ctx.fillStyle = '#faf0d7'; // Warm creamy velvet white
+            ctx.beginPath();
+            
+            // Draw a beautiful heart rosette using cubic bezier curves
+            // Left half of heart
+            ctx.moveTo(256, 210);
+            ctx.bezierCurveTo(256, 170, 170, 150, 170, 210);
+            ctx.bezierCurveTo(170, 270, 250, 320, 256, 350);
+            
+            // Right half of heart
+            ctx.bezierCurveTo(262, 320, 342, 270, 342, 210);
+            ctx.bezierCurveTo(342, 150, 256, 170, 256, 210);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Add decorative foam micro-leaves around the heart (rosette pattern)
+            for(let angle = -Math.PI*0.3; angle <= Math.PI*0.3; angle += 0.2) {
+                if (Math.abs(angle) < 0.05) continue; // skip center
+                const leafX = 256 + Math.sin(angle) * 75;
+                const leafY = 280 - Math.cos(angle) * 60;
+                
+                ctx.beginPath();
+                ctx.ellipse(leafX, leafY, 18, 10, angle + Math.PI/2, 0, Math.PI*2);
+                ctx.fill();
+            }
+            
+            // Add micro foam ring outline close to heart
+            ctx.strokeStyle = 'rgba(250, 240, 215, 0.4)';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(256, 260, 110, 0, Math.PI*2);
+            ctx.stroke();
+            
+            // Blur/smudge pass (simple canvas filter if supported, or multiple layered drawings)
+            ctx.shadowColor = 'rgba(95, 53, 30, 0.6)';
+            ctx.shadowBlur = 15;
+            // Draw a faint heart shadow inside to soft-blend milk with coffee crema
+            ctx.fillStyle = 'rgba(250, 240, 215, 0.1)';
+            ctx.beginPath();
+            ctx.moveTo(256, 215);
+            ctx.bezierCurveTo(256, 175, 175, 155, 175, 215);
+            ctx.bezierCurveTo(175, 275, 252, 325, 256, 355);
+            ctx.bezierCurveTo(260, 325, 337, 275, 337, 215);
+            ctx.bezierCurveTo(337, 155, 256, 175, 256, 215);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Reset shadows
+            ctx.shadowBlur = 0;
+            
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // Procedural Toasted Marshmallow texture
+        function createMarshmallowTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            
+            // White marshmallow base
+            ctx.fillStyle = '#fffefc';
+            ctx.fillRect(0, 0, 256, 256);
+            
+            // Draw organic toasted brown patches with fuzzy/soft boundaries
+            ctx.shadowColor = '#6e3c1a';
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = '#bc7d4f'; // golden-brown toast
+            
+            // Draw a few random toasted patches
+            ctx.beginPath();
+            ctx.arc(80, 100, 35, 0, Math.PI * 2);
+            ctx.arc(180, 150, 45, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Darker burnt spots inside
+            ctx.shadowColor = '#3b1d0a';
+            ctx.fillStyle = '#593114'; // dark caramel burnt
+            ctx.beginPath();
+            ctx.arc(85, 95, 15, 0, Math.PI * 2);
+            ctx.arc(175, 155, 22, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Reset shadows
+            ctx.shadowBlur = 0;
+            
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        const mugGroup = new THREE.Group();
+        
+        // Define points for a hollow double-walled artisanal clay cup profile
+        const mugPoints = [];
+        // Outside bottom center
+        mugPoints.push(new THREE.Vector2(0, -0.48));
+        // Outside curve to base
+        mugPoints.push(new THREE.Vector2(0.25, -0.48));
+        mugPoints.push(new THREE.Vector2(0.46, -0.42));
+        mugPoints.push(new THREE.Vector2(0.56, -0.3));
+        // Outside swelling body
+        mugPoints.push(new THREE.Vector2(0.62, -0.1));
+        mugPoints.push(new THREE.Vector2(0.66, 0.2));
+        mugPoints.push(new THREE.Vector2(0.68, 0.44)); // flared outer rim top
+        mugPoints.push(new THREE.Vector2(0.65, 0.46)); // rounded lip peak
+        // Inside wall thickness descending
+        mugPoints.push(new THREE.Vector2(0.60, 0.44));
+        mugPoints.push(new THREE.Vector2(0.58, 0.2));
+        mugPoints.push(new THREE.Vector2(0.54, -0.1));
+        mugPoints.push(new THREE.Vector2(0.48, -0.32));
+        mugPoints.push(new THREE.Vector2(0.35, -0.38));
+        mugPoints.push(new THREE.Vector2(0, -0.38)); // Inside bottom center
+        
+        const bodyGeo = new THREE.LatheGeometry(mugPoints, 64);
+        
+        const glazeTex = createMugGlazeTexture();
+        const bumpTex = createMugBumpMap();
+        
+        const ceramicMat = new THREE.MeshPhysicalMaterial({
+            map: glazeTex,
+            bumpMap: bumpTex,
+            bumpScale: 0.012,
+            roughness: 0.22,
+            metalness: 0.05,
+            clearcoat: 1.0,         // full glossy glaze clearcoat
+            clearcoatRoughness: 0.08,
+            reflectivity: 0.5
+        });
+        
+        const mugBody = new THREE.Mesh(bodyGeo, ceramicMat);
+        mugBody.castShadow = true;
+        mugBody.receiveShadow = true;
+        mugGroup.add(mugBody);
+        
+        // Curved tube handle (sweeping C-shape exiting cream glaze top and entering near bottom)
+        const handlePoints = [
+            new THREE.Vector3(0.55, 0.25, 0.0),   // exit body upper
+            new THREE.Vector3(0.85, 0.32, 0.0),   // sweep up-out
+            new THREE.Vector3(1.02, 0.02, 0.0),   // sweep outer curve apex
+            new THREE.Vector3(0.88, -0.26, 0.0),  // sweep down-in
+            new THREE.Vector3(0.50, -0.32, 0.0)   // enter body lower
+        ];
+        const handleCurve = new THREE.CatmullRomCurve3(handlePoints);
+        const handleGeo = new THREE.TubeGeometry(handleCurve, 32, 0.08, 16, false);
+        const handleMat = new THREE.MeshPhysicalMaterial({
+            color: 0xfaf6ef, // cream glaze matching the top of the mug
+            roughness: 0.22,
+            metalness: 0.05,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.08
+        });
+        const handle = new THREE.Mesh(handleGeo, handleMat);
+        handle.castShadow = true;
+        mugGroup.add(handle);
+        
+        // Gold rim collar on the lip
+        const rimGeo = new THREE.TorusGeometry(0.665, 0.015, 16, 64);
+        const goldRimMat = new THREE.MeshPhysicalMaterial({
+            color: 0xc7a05b,
+            metalness: 0.95,
+            roughness: 0.08,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.05
+        });
+        const rim = new THREE.Mesh(rimGeo, goldRimMat);
+        rim.position.y = 0.455;
+        rim.rotation.x = Math.PI / 2;
+        mugGroup.add(rim);
+        
+        // Liquid surface snuggled inside the cup
+        const liquidGeo = new THREE.CylinderGeometry(0.585, 0.585, 0.02, 64);
+        const latteArtTex = createLatteArtTexture();
+        const liquidMat = new THREE.MeshStandardMaterial({
+            map: latteArtTex,
+            roughness: 0.18,
+            metalness: 0.02
+        });
+        const liquid = new THREE.Mesh(liquidGeo, liquidMat);
+        liquid.position.y = 0.33;
+        mugGroup.add(liquid);
+        
+        // Soft Cylindrical Toasted Marshmallows
+        const marshGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.15, 32, 4);
+        // Slightly round/squish the vertices for organic fluffiness
+        const posAttr = marshGeo.attributes.position;
+        for (let i = 0; i < posAttr.count; i++) {
+            const x = posAttr.getX(i);
+            const y = posAttr.getY(i);
+            const z = posAttr.getZ(i);
+            const rad = Math.sqrt(x*x + z*z);
+            if (rad > 0.01) {
+                const swell = 1.0 + Math.cos((y / 0.075) * Math.PI / 2) * 0.12;
+                posAttr.setX(i, x * swell);
+                posAttr.setZ(i, z * swell);
+            }
+        }
+        marshGeo.computeVertexNormals();
+
+        const marshTex = createMarshmallowTexture();
+        const fluffMat = new THREE.MeshStandardMaterial({
+            map: marshTex,
+            roughness: 0.6,
+            metalness: 0.02,
+            emissive: 0xffa550, // glowing toasted orange caramel
+            emissiveIntensity: 0.10 // subtle idle glow
+        });
+
+        const marshGroup = new THREE.Group();
+        marshGroup.position.set(0, 0, 0); // local to mugGroup
+        
+        const marsh1 = new THREE.Mesh(marshGeo, fluffMat);
+        marsh1.position.set(-0.14, 0.38, -0.12);
+        marsh1.rotation.set(0.2, 0.5, -0.15);
+        marsh1.castShadow = true;
+        marsh1.receiveShadow = true;
+        
+        const marsh2 = new THREE.Mesh(marshGeo, fluffMat);
+        marsh2.position.set(0.18, 0.37, -0.06);
+        marsh2.rotation.set(-0.25, -0.7, 0.3);
+        marsh2.scale.set(0.85, 0.85, 0.85); // slightly smaller
+        marsh2.castShadow = true;
+        marsh2.receiveShadow = true;
+        
+        const marsh3 = new THREE.Mesh(marshGeo, fluffMat);
+        marsh3.position.set(-0.04, 0.36, 0.16);
+        marsh3.rotation.set(0.1, 1.2, 0.15);
+        marsh3.scale.set(0.7, 0.7, 0.7); // smallest
+        marsh3.castShadow = true;
+        marsh3.receiveShadow = true;
+        
+        marshGroup.add(marsh1, marsh2, marsh3);
+        mugGroup.add(marshGroup);
+        
+        // Volumetric rising steam starting right above the hot latte art surface
+        const steamCount = 120;
+        const steamGeo = new THREE.BufferGeometry();
+        const steamPositions = new Float32Array(steamCount * 3);
+        const steamVelocities = [];
+        for (let i = 0; i < steamCount; i++) {
+            steamPositions[i*3] = (Math.random() - 0.5) * 0.12;
+            steamPositions[i*3+1] = 0.36 + Math.random() * 0.8;
+            steamPositions[i*3+2] = (Math.random() - 0.5) * 0.12;
+            steamVelocities.push({ y: 0.0025 + Math.random() * 0.0035, x: (Math.random() - 0.5) * 0.0008, z: (Math.random() - 0.5) * 0.0008 });
+        }
+        steamGeo.setAttribute('position', new THREE.BufferAttribute(steamPositions, 3));
+        const steamMat = new THREE.PointsMaterial({ color: 0xfff2e0, size: 0.026, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending });
+        const steamParticles = new THREE.Points(steamGeo, steamMat);
+        mugGroup.add(steamParticles);
+        
+        mugGroup.position.set(0, 0.15, 0);
+        scene.add(mugGroup);
+        
+        // --- 2. Decorative Archway Background framing ---
+        const archGroup = new THREE.Group();
+        const stoneMat = new THREE.MeshStandardMaterial({ color: 0xBD9F6E, roughness: 0.6, metalness: 0.05 });
+        const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.8, 0.8), stoneMat);
+        leftPillar.position.set(-2.4, 2.4, -2.5);
+        leftPillar.castShadow = true;
+        const rightPillar = leftPillar.clone();
+        rightPillar.position.set(2.4, 2.4, -2.5);
+        const topBeam = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.6, 0.8), stoneMat);
+        topBeam.position.set(0, 4.8, -2.5);
+        topBeam.castShadow = true;
+        
+        // Spanish curved clay roof tiles
+        const tilesGroup = new THREE.Group();
+        tilesGroup.position.set(0, 5.15, -2.5);
+        const tileGeo = new THREE.CylinderGeometry(0.12, 0.12, 1.0, 12, 1, false, 0, Math.PI);
+        tileGeo.rotateX(Math.PI / 2);
+        const tileMat = new THREE.MeshStandardMaterial({ color: 0xB35942, roughness: 0.85 });
+        for(let tx = -2.6; tx <= 2.6; tx += 0.3) {
+            const tile = new THREE.Mesh(tileGeo, tileMat);
+            tile.position.set(tx, 0, 0);
+            tile.castShadow = true;
+            tilesGroup.add(tile);
+        }
+        archGroup.add(leftPillar, rightPillar, topBeam, tilesGroup);
+        scene.add(archGroup);
+
+        // --- 3. Ambient Floating Dust Particles (500+ points) ---
+        const dustCount = 550;
+        const dustGeo = new THREE.BufferGeometry();
+        const dustPositions = new Float32Array(dustCount * 3);
+        for (let i = 0; i < dustCount; i++) {
+            dustPositions[i*3] = (Math.random() - 0.5) * 10;
+            dustPositions[i*3+1] = Math.random() * 5;
+            dustPositions[i*3+2] = (Math.random() - 0.5) * 10 - 2;
+        }
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+        const dustMat = new THREE.PointsMaterial({ color: 0xD4AF7A, size: 0.028, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending });
+        const dustParticles = new THREE.Points(dustGeo, dustMat);
+        scene.add(dustParticles);
+        
+        // --- Smooth Parallax & Scroll target updates ---
+        let targetCameraPos = { x: 0, y: 1.2, z: 4.8 };
+        let targetLookAt = { x: 0, y: 0.9, z: 0 };
+        const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+        
+        // scroll transition coordinates
+        window.addEventListener('scroll', () => {
+            const maxScroll = document.body.scrollHeight - window.innerHeight;
+            const scrollPercent = Math.min(1, window.scrollY / maxScroll);
+            
+            // camera goes from z=4.8 (0%) -> z=6.5 (50%) -> z=8.5 (100%)
+            const newZ = 4.8 + scrollPercent * 3.7;
+            // camera rises y from 1.2 to 2.8
+            const newY = 1.2 + scrollPercent * 1.6;
+            targetCameraPos = { x: 0, y: newY, z: newZ };
+            targetLookAt = { x: 0, y: 0.9 + scrollPercent * 0.5, z: 0 };
+        });
+
+        // Mouse Parallax trigger listeners
+        window.addEventListener('mousemove', (e) => {
+            mouse.targetX = (e.clientX / window.innerWidth - 0.5) * 2.0;
+            mouse.targetY = (e.clientY / window.innerHeight - 0.5) * 2.0;
+        });
+        
+        // --- Interactive 2D Hover triggers LERP targets ---
+        let targetSparkGlow = 0.0;
+        let currentSparkGlow = 0.0;
+        
+        window.actuateMugGlow = function(active) {
+            targetSparkGlow = active ? 1.0 : 0.0;
+        };
+        
+        // --- Steam & dust animation ---
+        function animateParticles(elapsed) {
+            // Steam rise & reset
+            const positions = steamParticles.geometry.attributes.position.array;
+            for (let i = 0; i < steamCount; i++) {
+                let y = positions[i*3+1];
+                y += steamVelocities[i].y;
+                if (y > 1.2) {
+                    y = 0.36;
+                    positions[i*3] = (Math.random() - 0.5) * 0.12;
+                    positions[i*3+2] = (Math.random() - 0.5) * 0.12;
+                }
+                positions[i*3+1] = y;
+                
+                // lateral sine drift sway
+                positions[i*3] += Math.sin(elapsed * 1.8 + y) * 0.0012;
+                positions[i*3+2] += Math.cos(elapsed * 1.6 + y) * 0.0012;
+            }
+            steamParticles.geometry.attributes.position.needsUpdate = true;
+            
+            // Gold ambient dust slow cloud rotation
+            dustParticles.rotation.y += 0.0008;
+            dustParticles.rotation.x += 0.0004;
+        }
+        
+        // --- Central animation ticker loop ---
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const elapsed = clock ? clock.getElapsedTime() : Date.now() * 0.001;
+
+            // interpolate mouse coordinates
+            mouse.x += (mouse.targetX - mouse.x) * 0.12;
+            mouse.y += (mouse.targetY - mouse.y) * 0.12;
+
+            // smooth camera LERP (lerp factor ~0.06)
+            camera.position.x += (targetCameraPos.x - camera.position.x) * 0.06;
+            camera.position.y += (targetCameraPos.y - camera.position.y) * 0.06;
+            camera.position.z += (targetCameraPos.z - camera.position.z) * 0.06;
+            
+            // Add mouse parallax camera offsets
+            camera.position.x += mouse.x * 0.42;
+            camera.position.y += -mouse.y * 0.28;
+
+            camera.lookAt(new THREE.Vector3(targetLookAt.x, targetLookAt.y, targetLookAt.z));
+            
+            // Mug idle animation (Gentle rotation & float breathing)
+            mugGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.09;
+            mugGroup.position.y = 0.15 + Math.sin(elapsed * 1.2) * 0.003;
+            
+            // Animate particles
+            animateParticles(elapsed);
+            
+            // interpolate spark glows
+            currentSparkGlow += (targetSparkGlow - currentSparkGlow) * 0.08;
+            if(innerMugSpot) innerMugSpot.intensity = currentSparkGlow * 3.5;
+            
+            // dynamic Marshmallow glow pulsing (sin wave)
+            const marshPulse = 0.08 + Math.abs(Math.sin(elapsed * 2.5)) * 0.12 * currentSparkGlow;
+            fluffMat.emissiveIntensity = 0.08 + marshPulse;
+
+            // Rotate sunlight orbits slowly for organic shadows shifts
+            if (goldenSun) {
+                const angle = elapsed * 0.015;
+                goldenSun.position.x = 4.0 + Math.sin(angle) * 1.5;
+                goldenSun.position.z = 2.0 + Math.cos(angle) * 1.5;
+            }
+
+            // Sync listener coordinates
+            updateSpatialListenerCoordinates();
+            
+            effectComposer.render();
+        }
+        
+        // --- Web Audio Spatial Synthesizer ---
+        let audioCtx, masterGains, rhodesTimer, bassTimer;
+        let isMuted = true;
+
+        function initSynth() {
+          if (audioCtx) return;
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+
+          masterGains = audioCtx.createGain();
+          masterGains.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          masterGains.connect(audioCtx.destination);
+
+          // Rhodes jazz chords Amaj7 -> C#min7 -> Bmin7 -> E11
+          const rhodesChords = [
+            [220.0, 277.18, 329.63, 415.3],  // Amaj7
+            [277.18, 329.63, 392.0, 493.88], // C#min7
+            [246.94, 293.66, 349.23, 440.0], // Bmin7
+            [164.81, 246.94, 293.66, 329.63]  // E11
+          ];
+
+          const bassProg = [55.0, 69.3, 61.74, 41.2];
+
+          let step = 0;
+          const playRhodesChord = () => {
+            if(isMuted) return;
+            const freqs = rhodesChords[step];
+            const now = audioCtx.currentTime;
+            freqs.forEach((freq, idx) => {
+              const oscTriangle = audioCtx.createOscillator();
+              const oscSine = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              
+              oscTriangle.type = 'triangle'; oscTriangle.frequency.setValueAtTime(freq, now);
+              oscSine.type = 'sine'; oscSine.frequency.setValueAtTime(freq * 2.01, now);
+              
+              gain.gain.setValueAtTime(0, now);
+              gain.gain.linearRampToValueAtTime(0.055 - idx*0.005, now + 0.2);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 4.2);
+              
+              const filt = audioCtx.createBiquadFilter();
+              filt.type = 'lowpass'; filt.frequency.setValueAtTime(700, now);
+
+              oscTriangle.connect(filt); oscSine.connect(filt);
+              filt.connect(gain); gain.connect(masterGains);
+              
+              oscTriangle.start(now); oscSine.start(now);
+              oscTriangle.stop(now + 4.5); oscSine.stop(now + 4.5);
+            });
+            step = (step + 1) % rhodesChords.length;
+          };
+
+          const playBassPluck = () => {
+            if(isMuted) return;
+            const freq = bassProg[step];
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+            
+            gain.gain.setValueAtTime(0, now);
+            gain.gain.linearRampToValueAtTime(0.14, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+
+            osc.connect(gain); gain.connect(masterGains);
+            osc.start(now); osc.stop(now + 1.8);
+          };
+
+          rhodesTimer = setInterval(playRhodesChord, 4500);
+          bassTimer = setInterval(playBassPluck, 2250);
+          setTimeout(playRhodesChord, 200);
+        }
+
+        function toggleSynth() {
+          initSynth();
+          if(audioCtx.state === 'suspended') audioCtx.resume();
+
+          const btn = document.getElementById('synth-audio-btn');
+          if (isMuted) {
+            masterGains.gain.exponentialRampToValueAtTime(0.55, audioCtx.currentTime + 1.0);
+            isMuted = false;
+            btn.classList.add('audio-active');
+          } else {
+            masterGains.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+            isMuted = true;
+            btn.classList.remove('audio-active');
+          }
+        }
+
+        function updateSpatialListenerCoordinates() {
+          if(!audioCtx || isMuted || !camera) return;
+          const now = audioCtx.currentTime;
+          if (audioCtx.listener.positionX) {
+            audioCtx.listener.positionX.setValueAtTime(camera.position.x, now);
+            audioCtx.listener.positionY.setValueAtTime(camera.position.y, now);
+            audioCtx.listener.positionZ.setValueAtTime(camera.position.z, now);
+          } else {
+            audioCtx.listener.setPosition(camera.position.x, camera.position.y, camera.position.z);
+          }
+        }
+
+        // --- Bootstrap Hooks ---
+        const clock = new THREE.Clock();
+        animate();
+        
+        window.addEventListener('DOMContentLoaded', () => {
+          document.getElementById('synth-audio-btn').addEventListener('click', toggleSynth);
+
+          // mobile drawer toggle
+          const drawer = document.getElementById('mobile-drawer');
+          const drawerBtn = document.getElementById('mobile-nav-toggle-btn');
+          if (drawerBtn && drawer) {
+              drawerBtn.addEventListener('click', () => {
+                  drawer.classList.toggle('active');
+                  if (drawer.classList.contains('active')) {
+                      drawerBtn.innerText = "✕";
+                      if (window.synthesizeSpatialChime) window.synthesizeSpatialChime([392.00, 523.25]); // upbeat chord
+                  } else {
+                      drawerBtn.innerText = "☰";
+                      if (window.synthesizeSpatialChime) window.synthesizeSpatialChime([523.25, 392.00]);
+                  }
+              });
+          }
+
+          // custom pointer hooks
+          const dot = document.getElementById('pointer-dot');
+          const glow = document.getElementById('pointer-glow');
+          window.addEventListener('mousemove', (e) => {
+            if(dot && glow) {
+              dot.style.left = `${e.clientX}px`;
+              dot.style.top = `${e.clientY}px`;
+              glow.animate({
+                left: `${e.clientX}px`,
+                top: `${e.clientY}px`
+              }, { duration: 250, fill: 'forwards' });
+            }
+          });
+
+          // Scroll triggers reveal handlers
+          gsap.utils.toArray('.scroll-section').forEach((section, idx) => {
+            ScrollTrigger.create({
+              trigger: section,
+              start: "top 76%",
+              onEnter: () => section.classList.add('revealed'),
+              onLeaveBack: () => section.classList.remove('revealed'),
+              once: false
+            });
+          });
+        });
+
+        // --- 1. Seating Reservation Modal Interactions ---
+        const modal = document.getElementById('reservation-modal');
+        const openBtn = document.getElementById('header-reserve-btn');
+        const closeBtn = document.getElementById('close-reserve-modal-btn');
+        const mapGrid = document.getElementById('seating-map-grid');
+        const tables = mapGrid.querySelectorAll('.seating-table');
+        const selectedTableInput = document.getElementById('selected-table-id');
+        const selectedTableDescInput = document.getElementById('selected-table-desc');
+        const guestsInput = document.getElementById('book-guests');
+        const dateInput = document.getElementById('book-date');
+        
+        // Default reservation date is tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dateInput.value = tomorrow.toISOString().split('T')[0];
+        dateInput.min = new Date().toISOString().split('T')[0];
+
+        function openReservationModal() {
+            modal.classList.add('active');
+            synthesizeSpatialChime([329.63, 392.0, 493.88]); // E minor chord
+        }
+        window.openReservationModal = openReservationModal;
+
+        function closeReservationModal() {
+            modal.classList.remove('active');
+            setTimeout(() => {
+                document.getElementById('booking-form-state').style.display = 'block';
+                document.getElementById('booking-success-state').style.display = 'none';
+            }, 600);
+        }
+        window.closeReservationModal = closeReservationModal;
+
+        if (openBtn) openBtn.addEventListener('click', openReservationModal);
+        closeBtn.addEventListener('click', closeReservationModal);
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeReservationModal();
+        });
+
+        // --- 2. Gilded Floating Header Scroll-Linked Navigation & Active Highlighting ---
+        window.smoothScrollTo = function(selector, event, extra) {
+            if (event) event.preventDefault();
+            
+            // Play spatial chord progression depending on target coordinates
+            let chimeFreqs = [330];
+            if (selector === '#hero') chimeFreqs = [261.63, 329.63, 392.00]; // C Major
+            else if (selector === '#section-offerings') chimeFreqs = [293.66, 349.23, 440.00]; // D Minor
+            else if (selector === '#roastery') chimeFreqs = [329.63, 392.00, 493.88]; // E Minor
+            else if (selector === '#catering') chimeFreqs = [349.23, 440.00, 523.25]; // F Major
+            else if (selector === '#critiques') chimeFreqs = [392.00, 493.88, 587.33]; // G Major
+            else if (selector === '#suites') chimeFreqs = [440.00, 523.25, 659.25]; // A Minor
+            else if (selector === '#section-contact') chimeFreqs = [493.88, 587.33, 739.99]; // B diminished
+            
+            if (window.synthesizeSpatialChime) {
+                window.synthesizeSpatialChime(chimeFreqs);
+            }
+            
+            // Close mobile drawer
+            const drawer = document.getElementById('mobile-drawer');
+            const drawerBtn = document.getElementById('mobile-nav-toggle-btn');
+            if (drawer && drawer.classList.contains('active')) {
+                drawer.classList.remove('active');
+                if (drawerBtn) drawerBtn.innerText = "☰";
+            }
+            
+            const element = document.querySelector(selector);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            
+            // Extra accordion triggers for Menu and Gallery
+            if (extra === 'menu') {
+                setTimeout(() => {
+                    const panel = document.getElementById('menu-accordion-panel');
+                    if (panel && !panel.classList.contains('active')) {
+                        window.toggleMenuAccordion();
+                    }
+                }, 800);
+            } else if (extra === 'gallery') {
+                setTimeout(() => {
+                    const panel = document.getElementById('gallery-accordion-panel');
+                    if (panel && !panel.classList.contains('active')) {
+                        window.toggleGalleryAccordion();
+                    }
+                }, 800);
+            }
+        };
+
+        // Track scroll position to update active states
+        function trackActiveSection() {
+            const elements = [
+                { sel: '#hero', index: 0 },
+                { sel: '#section-offerings', index: 1 }, // Menu (Index 1) / Gallery (Index 2)
+                { sel: '#roastery', index: 3 },
+                { sel: '#catering', index: 4 },
+                { sel: '#critiques', index: 5 },
+                { sel: '#suites', index: 6 }
+            ];
+            
+            let activeIndex = 0;
+            let minDistance = Infinity;
+            
+            elements.forEach(el => {
+                const element = document.querySelector(el.sel);
+                if (element) {
+                    const rect = element.getBoundingClientRect();
+                    const centerDiff = Math.abs(rect.top + rect.height/2 - window.innerHeight/2);
+                    if (rect.top < window.innerHeight * 0.65 && rect.bottom > window.innerHeight * 0.2) {
+                        if (centerDiff < minDistance) {
+                            minDistance = centerDiff;
+                            activeIndex = el.index;
+                        }
+                    }
+                }
+            });
+            
+            // Special check for Offerings: If gallery panel is open, highlight Gallery, else Menu
+            if (activeIndex === 1) {
+                const galleryPanel = document.getElementById('gallery-accordion-panel');
+                if (galleryPanel && galleryPanel.classList.contains('active')) {
+                    activeIndex = 2; // index of Galerie
+                }
+            }
+            
+            const navLinks = document.querySelectorAll('.nav-links-center .nav-link-item');
+            const drawerLinks = document.querySelectorAll('.mobile-drawer-links .mobile-drawer-link-item');
+            
+            navLinks.forEach((link, idx) => {
+                if (idx === activeIndex) link.classList.add('active');
+                else link.classList.remove('active');
+            });
+            
+            drawerLinks.forEach((link, idx) => {
+                if (idx === activeIndex) link.classList.add('active');
+                else link.classList.remove('active');
+            });
+        }
+        
+        window.addEventListener('scroll', trackActiveSection);
+
+        tables.forEach(table => {
+            table.addEventListener('click', () => {
+                tables.forEach(t => t.classList.remove('active'));
+                table.classList.add('active');
+                
+                const tableId = table.getAttribute('data-table');
+                const desc = table.getAttribute('data-desc');
+                const caps = table.getAttribute('data-caps');
+                
+                selectedTableInput.value = tableId;
+                selectedTableDescInput.value = desc;
+                
+                const maxCap = parseInt(caps);
+                guestsInput.value = isNaN(maxCap) ? 2 : maxCap;
+                
+                synthesizeSpatialChime([440.0 + parseFloat(tableId) * 50]);
+            });
+        });
+
+        window.handleBookingConfirm = function() {
+            const guestName = document.getElementById('book-name').value;
+            const size = guestsInput.value;
+            const dateVal = dateInput.value;
+            const timeVal = document.getElementById('book-time').value;
+            const spaceDesc = selectedTableDescInput.value;
+            const tableId = selectedTableInput.value;
+            
+            const dateObj = new Date(dateVal);
+            const readableDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            
+            const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = 'OO-';
+            for (let i = 0; i < 4; i++) {
+                code += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            
+            document.getElementById('receipt-ref-code').innerText = code;
+            document.getElementById('receipt-guest-name').innerText = guestName;
+            document.getElementById('receipt-space-desc').innerText = `Table T-${tableId} (${spaceDesc})`;
+            document.getElementById('receipt-date-time').innerText = `${readableDate} at ${timeVal}`;
+            document.getElementById('receipt-guest-count').innerText = `${size} Guest${size > 1 ? 's' : ''}`;
+            
+            document.getElementById('booking-form-state').style.display = 'none';
+            document.getElementById('booking-success-state').style.display = 'flex';
+            
+            synthesizeSpatialChime([392.00, 493.88, 587.33, 739.99]); // Gmaj7 Luxury Chime chord
+            
+            return false;
+        };
+
+        function synthesizeSpatialChime(notes) {
+            if (!audioCtx) {
+                try {
+                    const AudioContextClass = window.Context || window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                } catch(e) {
+                    return;
+                }
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            
+            const now = audioCtx.currentTime;
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                
+                gainNode.gain.setValueAtTime(0, now);
+                gainNode.gain.linearRampToValueAtTime(0.08 - idx * 0.01, now + 0.05 + idx * 0.08);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 1.2 + idx * 0.1);
+                
+                if (masterGains) {
+                    osc.connect(gainNode);
+                    gainNode.connect(masterGains);
+                } else {
+                    gainNode.connect(audioCtx.destination);
+                    osc.connect(gainNode);
+                }
+                
+                osc.start(now + idx * 0.08);
+                osc.stop(now + 1.8 + idx * 0.1);
+            });
+        }
+
+        // --- 2. Interactive Kafe Johann Sections Logic ---
+        window.toggleMenuAccordion = function() {
+            const panel = document.getElementById('menu-accordion-panel');
+            const actionText = document.getElementById('action-text-menu');
+            panel.classList.toggle('active');
+            
+            if (panel.classList.contains('active')) {
+                actionText.innerText = "Collapse Menu ▲";
+                synthesizeSpatialChime([261.63, 329.63, 392.00, 523.25]); // C major chord arpeggio
+                
+                // Smooth scroll to the menu panel
+                setTimeout(() => {
+                    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 300);
+            } else {
+                actionText.innerText = "Unfold Menu ▼";
+            }
+        };
+
+        window.toggleGalleryAccordion = function() {
+            const panel = document.getElementById('gallery-accordion-panel');
+            const actionText = document.getElementById('action-text-gallery');
+            panel.classList.toggle('active');
+            
+            if (panel.classList.contains('active')) {
+                actionText.innerText = "Close Gallery ▲";
+                synthesizeSpatialChime([293.66, 349.23, 440.00, 587.33]); // D minor chord arpeggio
+                
+                setTimeout(() => {
+                    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 300);
+            } else {
+                actionText.innerText = "Open Gallery ▼";
+            }
+        };
+
+        window.scrollToContactForm = function() {
+            const contactSection = document.getElementById('section-contact');
+            contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            synthesizeSpatialChime([392.00, 493.88]);
+        };
+
+        window.handleContactSubmit = function() {
+            const name = document.getElementById('contact-name').value;
+            const email = document.getElementById('contact-email').value;
+            const type = document.getElementById('contact-inquiry').value;
+            
+            // Hide form and show success
+            document.getElementById('contact-concierge-form').style.display = 'none';
+            document.getElementById('contact-success-panel').style.display = 'block';
+            
+            // Spatial sound G major arpeggio
+            synthesizeSpatialChime([392.00, 493.88, 587.33, 783.99]);
+            
+            console.log(`Concierge message received from ${name} (${email}) for type ${type}.`);
+            return false;
+        };
+
+        // window resize handler
+        window.addEventListener('resize', onWindowResize);
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            effectComposer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        console.log('Oak & Olive Premium 3D Website Loaded – Crisp, Sharp, Animated');
+    </script>
+
+    <!-- Glassmorphic Reservation Modal System Overlay -->
+    <div class="reservation-overlay" id="reservation-modal">
+      <div class="reservation-card" id="reservation-card-panel">
+        <button class="close-reserve-btn" id="close-reserve-modal-btn" title="Close reservation screen">&times;</button>
+        
+        <!-- Interactive Booking Form State -->
+        <div id="booking-form-state">
+          <div class="reservation-title">
+            <h2>Reserve a Sanctuary</h2>
+            <p>Golden Hour Courtyard Seating • Jubilee Hills, Hyderabad</p>
+          </div>
+          
+          <div class="seating-map-container">
+            <span class="seating-map-label">Select Seating Coordinates</span>
+            <div class="seating-map" id="seating-map-grid">
+              <div class="seating-table active" data-table="01" data-desc="Fountain View" data-caps="2 Guests">
+                <span class="table-id">T-01</span>
+                <span class="table-desc">Fountain View</span>
+                <span class="table-capacity">2 Guests</span>
+              </div>
+              <div class="seating-table" data-table="02" data-desc="Olive Shade" data-caps="4 Guests">
+                <span class="table-id">T-02</span>
+                <span class="table-desc">Olive Shade</span>
+                <span class="table-capacity">4 Guests</span>
+              </div>
+              <div class="seating-table" data-table="03" data-desc="Limewash Alcove" data-caps="6 Guests">
+                <span class="table-id">T-03</span>
+                <span class="table-desc">Limewash Alcove</span>
+                <span class="table-capacity">6 Guests</span>
+              </div>
+              <div class="seating-table" data-table="04" data-desc="Espresso Bar" data-caps="1 Guest">
+                <span class="table-id">T-04</span>
+                <span class="table-desc">Espresso Bar</span>
+                <span class="table-capacity">1 Guest</span>
+              </div>
+            </div>
+          </div>
+          
+          <form class="booking-form" id="booking-submit-form" onsubmit="event.preventDefault(); return handleBookingConfirm();">
+            <input type="hidden" id="selected-table-id" value="01">
+            <input type="hidden" id="selected-table-desc" value="Fountain View">
+            
+            <div class="form-group">
+              <label for="book-name">Guest Name</label>
+              <input type="text" id="book-name" class="booking-input" placeholder="e.g. Nithin R." required>
+            </div>
+            
+            <div class="form-group">
+              <label for="book-guests">Guest Size</label>
+              <input type="number" id="book-guests" class="booking-input" min="1" max="10" value="2" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="book-date">Date Selection</label>
+              <input type="date" id="book-date" class="booking-input" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="book-time">Hour Coordinates</label>
+              <input type="time" id="book-time" class="booking-input" value="17:30" required>
+            </div>
+            
+            <button type="submit" class="booking-submit-btn">Confirm Reservation</button>
+          </form>
+        </div>
+        
+        <!-- Confirmation Receipt Success State (Initially Hidden) -->
+        <div class="reservation-success-card" id="booking-success-state">
+          <div class="success-tick">✓</div>
+          <h2>Reservation Confirmed</h2>
+          <p style="color: #d4b88a; font-size: 0.85rem; letter-spacing: 0.05em;">Your sanctuary in Jubilee Hills has been reserved.</p>
+          
+          <div class="success-receipt-details">
+            <div class="receipt-row">
+              <span class="receipt-label">Booking Reference</span>
+              <span class="success-code" id="receipt-ref-code">OO-483A</span>
+            </div>
+            <div class="receipt-row">
+              <span class="receipt-label">Lead Guest</span>
+              <span class="receipt-value" id="receipt-guest-name">Nithin R.</span>
+            </div>
+            <div class="receipt-row">
+              <span class="receipt-label">Selected Space</span>
+              <span class="receipt-value" id="receipt-space-desc">Table T-01 (Fountain View)</span>
+            </div>
+            <div class="receipt-row">
+              <span class="receipt-label">Arrival Window</span>
+              <span class="receipt-value" id="receipt-date-time">May 26, 2026 at 5:30 PM</span>
+            </div>
+            <div class="receipt-row">
+              <span class="receipt-label">Party Size</span>
+              <span class="receipt-value" id="receipt-guest-count">2 Guests</span>
+            </div>
+          </div>
+          
+          <button class="booking-submit-btn" style="width: auto; padding: 1.0rem 2.5rem; margin-top: 0.5rem;" onclick="closeReservationModal()">Return to Flagship</button>
+        </div>
+      </div>
+    </div>
 </body>
 </html>
